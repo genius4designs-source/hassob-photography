@@ -2427,3 +2427,21 @@ html[data-theme="light"] .storyband__go{border-color:rgba(23,20,18,.24)}
    putting the cream logo on the white bar, which read as "the logo is gone" */
 html[data-theme="light"] .brand__logo--onDark{display:none!important}
 html[data-theme="light"] .brand__logo--onLight{display:block!important}
+
+/* ===== back to top (طلب محمد): سهم ثابت في جنب الشاشة تحت ===== */
+.totop{position:fixed;z-index:76;inset-inline-end:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;display:grid;place-items:center;
+  padding:0;cursor:pointer;border:1px solid var(--line);background:var(--bg2);color:var(--ink);
+  box-shadow:0 14px 30px -18px rgba(0,0,0,.8);
+  opacity:0;visibility:hidden;transform:translateY(12px);pointer-events:none;
+  transition:opacity .35s var(--ease),transform .35s var(--ease),visibility .35s linear,color .3s,border-color .3s}
+.totop.is-on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+/* وانت بتكتب في الفورم الزر يختفي، فمش بيقف على خانة */
+.totop.is-on.is-typing{opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none}
+.totop svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.totop:hover,.totop:focus-visible{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 62%,transparent)}
+.totop:focus-visible{outline:2px solid color-mix(in srgb,var(--gold) 70%,transparent);outline-offset:3px}
+html[data-theme="light"] .totop{background:#fff;border-color:rgba(40,32,22,.16);color:var(--ink);box-shadow:0 12px 26px -16px rgba(70,55,32,.55)}
+@media(prefers-reduced-motion:reduce){.totop{transition:none}}
+/* room under the last footer row so the button never sits on the copyright */
+footer{padding-bottom:calc(clamp(24px,3.5vh,36px) + 64px)}
