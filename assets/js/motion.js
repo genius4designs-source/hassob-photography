@@ -158,6 +158,32 @@
       }
     });
 
+    /* ---------------- aperture gates: the same transition between every section ----------------
+       The aperture opens every time a gate reaches the screen, whichever way the
+       page is moving: scrolling down it opens as it comes up from below, scrolling
+       back up it opens again as it comes down from above. Leaving the screen puts
+       it back in its closed state, ready to play once more. */
+    gsap.utils.toArray('.gate').forEach(function (gate) {
+      var ring = gate.querySelector('.gate__ring');
+      var line = gate.querySelector('.gate__line');
+      var blades = gate.querySelectorAll('.gate__ring i');
+
+      var tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });
+      if (line) tl.fromTo(line, { scaleX: .12, opacity: .18 }, { scaleX: 1, opacity: 1, duration: .75 }, 0);
+      if (ring) tl.fromTo(ring, { scale: .5, rotate: -35 }, { scale: 1, rotate: 0, duration: .95 }, 0);
+      [].forEach.call(blades, function (b, i) {
+        tl.fromTo(b, { rotate: 0 }, { rotate: (i % 2 ? -1 : 1) * (90 + i * 45), duration: 1.15, ease: 'power2.out' }, 0);
+      });
+
+      ScrollTrigger.create({
+        trigger: gate, start: 'top 94%', end: 'bottom 6%',
+        onEnter: function () { tl.play(0); },
+        onEnterBack: function () { tl.play(0); },
+        onLeave: function () { tl.pause(0); },
+        onLeaveBack: function () { tl.pause(0); }
+      });
+    });
+
     /* ---------------- #about: the entrance plays again every time it returns ----------------
        Driven by visibility, not by a scroll trigger: the moment the section is
        fully out of view it goes back to its starting state, so the next visit
