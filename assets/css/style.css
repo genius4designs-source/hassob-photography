@@ -10,13 +10,7 @@
   --pad:clamp(20px,5vw,72px);
   --fig:1;
 }
-html[data-theme="light"]{
-  --bg:#F4EDE1; --bg2:#EFE6D7; --panel:#FAF5EC;
-  --ivory:#191512; --dim:#6E6459; --dim2:#9A9083;
-  --gold:#A47F3C; --gold-soft:rgba(var(--glow-rgb-2),.4);
-  --line:rgba(25,21,18,.14); --line-strong:rgba(25,21,18,.26);
-  --scrim:244,237,225;
-}
+/* (light palette consolidated at the end of this file) */
 html[lang="ar"]{--font-body:'IBM Plex Sans Arabic',system-ui,sans-serif;--font-display:'IBM Plex Sans Arabic',system-ui,sans-serif;--font-en:'Sora','Inter',system-ui,sans-serif}
 html[lang="en"]{--font-body:'Inter',system-ui,sans-serif;--font-display:'Sora','Inter',system-ui,sans-serif;--font-en:'Sora','Inter',system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -1130,13 +1124,7 @@ html[data-theme="dark"] .pack__name{color:#AFA2FF}
 html[data-theme="dark"] .pack__price small{color:var(--dim)}
 
 /* ===== LIGHT: same glass spirit (violet + pink), never flat white ===== */
-html[data-theme="light"]{
-  --bg:#F5F3FC; --bg2:#EDEAF9; --panel:#FFFFFF;
-  --ivory:#171322; --dim:#6B6483; --dim2:#9B95AE;
-  --gold:#6E5AE0; --gold-soft:rgba(110,90,224,.30);
-  --line:rgba(23,19,34,.12); --line-strong:rgba(23,19,34,.22);
-  --scrim:245,243,252; --on-photo:#171322;
-}
+/* (light palette consolidated at the end of this file) */
 html[data-theme="dark"] .nav__cta{background:linear-gradient(180deg,#B3A6FF 0%,#7C5CFF 46%,#5A3EDB 100%)!important;
   color:#0B0714!important;border-color:rgba(255,255,255,.22)!important;
   box-shadow:0 10px 26px -12px rgba(124,92,255,.9),inset 0 1px 0 rgba(255,255,255,.5)}
@@ -1229,7 +1217,7 @@ html[data-theme="light"] .hero__media::after{background:
 /* palette-driven glow rgb (gold backup keeps the warm values) */
 html[data-theme="dark"],:root{--glow-rgb:124,92,255;--glow-rgb-2:110,90,224}
 html[data-theme="gold"]{--glow-rgb:200,161,101;--glow-rgb-2:164,127,60}
-html[data-theme="light"]{--glow-rgb:124,92,255;--glow-rgb-2:110,90,224}
+/* (light palette consolidated at the end of this file) */
 html[data-theme="dark"] .hero::before,html[dir="rtl"][data-theme="dark"] .hero::before{background:
   radial-gradient(58% 54% at 24% 46%,rgba(124,92,255,.28),rgba(124,92,255,0) 72%),
   radial-gradient(46% 48% at 82% 22%,rgba(255,111,165,.24),rgba(255,111,165,0) 74%),
@@ -1512,10 +1500,7 @@ html[data-theme="dark"],:root{
   --gold-soft:rgba(255,255,255,.26);
   --line:rgba(255,255,255,.13); --line-strong:rgba(255,255,255,.26);
 }
-html[data-theme="light"]{
-  --gold:#171412; --gold-soft:rgba(23,20,18,.20);
-  --line:rgba(23,20,18,.12); --line-strong:rgba(23,20,18,.24);
-}
+/* (light palette consolidated at the end of this file) */
 /* the reflection: a 1px rim light on the glass edge, never a fill */
 .pack,.plate,.stat,.film,.booking__cta,.chip,.btn--ghost,.filters,.foot__socials a{
   border-color:rgba(255,255,255,.15)!important;
@@ -1572,7 +1557,7 @@ html[data-theme="dark"] .about{background-image:
 
 /* the brand stays paper & ink: every accent wash that used the glow vars becomes neutral */
 html[data-theme="dark"],:root{--glow-rgb:250,247,242;--glow-rgb-2:232,228,220}
-html[data-theme="light"]{--glow-rgb:250,248,244;--glow-rgb-2:238,234,228}
+/* (light palette consolidated at the end of this file) */
 html[data-theme="gold"]{--glow-rgb:200,161,101;--glow-rgb-2:164,127,60}
 /* work tiles + the VIP card: no colour in the glass itself */
 html[data-theme="dark"] .tile{background:
@@ -1607,7 +1592,7 @@ html[data-theme="dark"] .tile{background:
 .filters{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
 
 /* light theme: paper & ink, no lilac field */
-html[data-theme="light"]{--bg:#F8F7F4;--bg2:#F2F1ED;--panel:#FFFFFF}
+/* (light palette consolidated at the end of this file) */
 html[data-theme="light"] .hero{background-image:
   radial-gradient(50% 60% at 24% 56%,rgba(255,255,255,.95),transparent 72%),
   radial-gradient(44% 54% at 82% 30%,rgba(150,145,170,.10),transparent 74%)!important}
@@ -1885,3 +1870,31 @@ html[data-theme="light"] .signature::before{background:linear-gradient(90deg,#17
   .hero__track .hero-card:nth-child(4) img{object-position:50% 20%}
   .hero__track .hero-card:nth-child(5) img{object-position:50% 20%}
 }
+
+/* ============================================================
+   LIGHT PALETTE — one block, one source of truth.
+   Warm paper (#F7F6F3 = 247,246,243), ink type, no violet field.
+   Every earlier light palette block was removed; this replaces them.
+   ============================================================ */
+html[data-theme="light"]{
+  --bg:#F7F6F3; --bg2:#F1EFEA; --panel:#FFFFFF;
+  --ivory:#171412; --dim:#6B655C; --dim2:#9A948B;
+  --gold:#171412; --gold-soft:rgba(23,20,18,.20);
+  --line:rgba(23,20,18,.12); --line-strong:rgba(23,20,18,.24);
+  --scrim:247,246,243; --on-photo:#171412;
+  --glow-rgb:250,248,244; --glow-rgb-2:238,234,228;
+}
+/* the page itself, and the two ambient washes, in that same warm paper */
+html[data-theme="light"],html[data-theme="light"] body{background-color:#F7F6F3}
+html[data-theme="light"] .hero{background-image:
+  radial-gradient(52% 62% at 26% 56%,rgba(255,255,255,.92),transparent 72%),
+  radial-gradient(44% 54% at 82% 30%,rgba(247,246,243,.70),transparent 76%)!important}
+html[data-theme="light"] .about{background-image:
+  radial-gradient(46% 56% at 78% 34%,rgba(255,255,255,.92),transparent 72%),
+  radial-gradient(40% 50% at 18% 76%,rgba(247,246,243,.70),transparent 74%)!important}
+html[data-theme="light"] .hero::before,html[dir="rtl"][data-theme="light"] .hero::before{
+  background:radial-gradient(58% 54% at 26% 48%,rgba(255,255,255,.70),rgba(255,255,255,0) 72%)!important}
+html[data-theme="light"] .packs::before{
+  background:radial-gradient(38% 54% at 20% 12%,rgba(255,255,255,.90),transparent 72%),
+             radial-gradient(42% 58% at 82% 88%,rgba(247,246,243,.70),transparent 74%)!important}
+html[data-theme="light"] .marquee{background:var(--bg2)}
