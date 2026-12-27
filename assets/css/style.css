@@ -2352,3 +2352,32 @@ html[data-theme="light"] .soc[data-wa]::before{background-color:#0F8A3E}
     grid-template-columns:repeat(2,minmax(0,1fr));min-width:230px}
   .foot__bottom{grid-column:1/-1;grid-row:2;margin-top:clamp(20px,3vh,36px)}
 }
+
+/* every section is a positioning context: the aperture panel inside a section
+   must be measured from that section. Without this the statement section (the
+   only one that was still position:static) had its panel anchored to <main>,
+   so it sat over the hero as an opaque sheet and the hero looked empty. */
+main > section{position:relative}
+
+/* nothing in the hero is allowed to depend on an animation to be visible */
+html.motion .hero .eyebrow,html.motion .hero__actions,html.motion .hero__text{animation:none!important;opacity:1!important}
+
+/* the aperture panel is hidden until it is actually opening: it can never show
+   up as a plate on the first frame */
+.iris{visibility:hidden}
+/* the bar's logo stays out of the way until the page is scrolled, exactly like
+   the version that was live: nothing overlaps the hero line at the top */
+html.motion.nav-top .nav .brand__logo{opacity:0}
+@media(max-width:880px){
+  .hero{padding-top:clamp(14px,2.2vh,26px)}
+  .hero .eyebrow{margin-top:6px}
+}
+
+/* at the top of the page the hero line starts under the bar, not on top of it,
+   and the bar keeps its logo out of the way until the page moves */
+@media(max-width:880px){
+  .hero{padding-top:0}
+  .hero__copy{padding-top:clamp(56px,7vh,86px)}
+}
+html.motion.nav-top .nav .brand__logo{opacity:0!important}
+@media(max-width:880px){.hero__copy{padding-top:clamp(84px,10vh,110px)}}

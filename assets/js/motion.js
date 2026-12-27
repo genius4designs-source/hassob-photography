@@ -255,6 +255,85 @@
       });
     });
 
+    /* ---------------- the five sections without the aperture -------------
+       Hero, the big picture band, packages, the testimonials and the booking
+       block open straight now, so each one carries its own quieter move: a
+       camera drift on the big picture, cards landing one behind the other,
+       the steps and the form rising once, and a soft entrance in the hero.
+       All of it is tied to scroll and all of it is felt at 390. */
+    function staggerIn(sel, opts) {
+      var els = gsap.utils.toArray(sel);
+      if (!els.length) return null;
+      var tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });
+      tl.from(els, {
+        y: opts.y || 34, opacity: 0, duration: opts.dur || .62,
+        stagger: opts.stagger || .08, immediateRender: false
+      }, 0);
+      var host = opts.host ? document.querySelector(opts.host) : els[0];
+      ScrollTrigger.create({
+        trigger: host, start: opts.start || 'top 86%', end: 'bottom 20%',
+        onEnter: function () { tl.restart(); },
+        onEnterBack: function () { tl.restart(); }
+      });
+      guards.push(tl);
+      return tl;
+    }
+    staggerIn('#packages .pack', { host: '#packages .packs', y: d(38), stagger: d(.09), dur: .6 });
+    staggerIn('#voices .voice', { host: '#voices', y: d(28), stagger: d(.08), dur: .55, start: 'top 88%' });
+    staggerIn('#booking .steps, #booking .booking__cta', { host: '#booking', y: d(34), stagger: d(.12), dur: .66, start: 'top 84%' });
+    staggerIn('#packages .hall, #packages .pack__note', { host: '#packages', y: d(22), stagger: d(.06), dur: .5, start: 'top 84%' });
+
+    /* every number in the packages section counts up the way the stat numbers
+       do, and always lands on the real price: the tween writes the digits only
+       while it runs, and the real text is put back the moment it finishes, is
+       interrupted, or the card leaves the screen. */
+    gsap.utils.toArray('#packages [data-price]').forEach(function (el) {
+      var finalText = (el.textContent || '').trim();
+      var value = parseInt(finalText.replace(/[^0-9]/g, ''), 10);
+      if (!value) return;
+      var grouped = finalText.indexOf(',') > -1;
+      function fmt(n) {
+        var s = String(Math.round(n));
+        return grouped ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s;
+      }
+      var o = { v: 0 };
+      var tw = gsap.to(o, {
+        v: value, duration: 1.15, ease: 'power2.out', paused: true,
+        onUpdate: function () { el.textContent = fmt(o.v); },
+        onComplete: function () { el.textContent = finalText; },
+        onInterrupt: function () { el.textContent = finalText; }
+      });
+      function reset() { tw.pause(); o.v = value; el.textContent = finalText; }
+      ScrollTrigger.create({
+        trigger: el.closest('.pack, .hall') || el,
+        start: 'top 88%', end: 'bottom 12%',
+        onEnter: function () { o.v = 0; tw.restart(); },
+        onEnterBack: function () { o.v = 0; tw.restart(); },
+        onLeave: reset,
+        onLeaveBack: reset
+      });
+    });
+    /* the big picture band: a slow camera drift on the picture itself */
+    gsap.utils.toArray('.interlude img').forEach(function (img) {
+      gsap.fromTo(img, { scale: 1 + d(0.04), yPercent: d(-3) }, {
+        scale: 1 + d(0.16), yPercent: d(3), ease: 'none',
+        scrollTrigger: { trigger: img.closest('.interlude') || img, start: 'top bottom', end: 'bottom top', scrub: .5 }
+      });
+    });
+    /* hero: the line and the two buttons settle in. Movement only - no opacity
+       anywhere in the hero, so nothing here can ever end up invisible if a
+       tween is interrupted, the ticker stalls or the trigger never fires.
+       The slider keeps running exactly as before. */
+    var heroBits = [document.querySelector('.hero .eyebrow'), document.querySelector('.hero__actions')].filter(Boolean);
+    if (heroBits.length) {
+      gsap.from(heroBits, {
+        y: d(16), duration: .8, stagger: .1, ease: 'power2.out', delay: .1,
+        clearProps: 'transform'
+      });
+      /* belt and braces: whatever happens, clear the inline transform */
+      setTimeout(function () { gsap.set(heroBits, { clearProps: 'transform,opacity' }); }, 1600);
+    }
+
     /* ---------------- films: the camera move, sized for a phone ----------------
        The film cards are small on a phone (about 170px wide), so the same 8%
        push the work tiles use was only a dozen pixels of movement - invisible.
@@ -476,9 +555,17 @@
           is on screen, and rewinds once it is fully below the fold again.
           Only #work had one, which is exactly why the work section opened and
           the films section just sat there. */
+    /* the aperture is only on the sections Mohammed asked for: statement, work,
+       films, about, faq. Hero, the big picture band, packages, the testimonials
+       and the booking block open straight, with no overlay at all. */
+    function wantsIris(sec) {
+      if (!sec || sec.classList.contains('hero')) return false;
+      if (sec.id === 'work' || sec.id === 'films' || sec.id === 'about' || sec.id === 'faq') return true;
+      return sec.classList.contains('statement');
+    }
     var rings = [];
     Array.prototype.forEach.call(document.querySelectorAll('main > section'), function (sec) {
-      if (sec.classList.contains('hero')) return;
+      if (!wantsIris(sec)) return;
       var ir = makeIrisIn(sec);
       if (ir) rings.push({ el: ir, sec: sec, latched: 0, shown: false });
     });
@@ -512,6 +599,15 @@
     window.addEventListener('resize', function () { R = maxR(); onIrisScroll(); });
     paintRings();
   }
+
+  /* the bar logo shows up once the page has been scrolled, as it did live */
+  (function () {
+    var root = document.documentElement;
+    function sync() { root.classList.toggle('nav-top', window.scrollY < 40); }
+    root.classList.add('nav-top');
+    window.addEventListener('scroll', sync, { passive: true });
+    sync();
+  })();
 
   if (document.readyState === 'complete') setTimeout(init, 60);
   else window.addEventListener('load', function () { setTimeout(init, 60); });
