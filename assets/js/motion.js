@@ -202,13 +202,28 @@
        Each frame drifts and zooms a little as its section crosses the screen, the
        same way the story card does: it moves down the page and back up again,
        because it is tied to scroll position rather than played once. */
-    ['.al img', '.film img', '.storyband__media img', '.about__grid img', '.hall img', '.interlude img'].forEach(function (sel) {
+    ['.al img', '.storyband__media img', '.about__grid img', '.hall img', '.interlude img'].forEach(function (sel) {
       gsap.utils.toArray(sel).forEach(function (img) {
         var host = img.closest('.al, .film, .storyband__media, .plate, .hall, .interlude') || img.parentNode;
         gsap.fromTo(img, { scale: 1.03, yPercent: -1.6 }, {
           scale: 1.11, yPercent: 1.6, ease: 'none',
           scrollTrigger: { trigger: host, start: 'top bottom', end: 'bottom top', scrub: .6 }
         });
+      });
+    });
+
+    /* ---------------- films: the camera move, sized for a phone ----------------
+       The film cards are small on a phone (about 170px wide), so the same 8%
+       push the work tiles use was only a dozen pixels of movement - invisible.
+       Here the picture inside each card travels much further: a real push-in
+       plus a vertical pan, still tied to scroll position so it runs down and
+       back up. No blur, and it stays inside the card. */
+    gsap.utils.toArray('.films-grid .film').forEach(function (card) {
+      var img = card.querySelector('img');
+      if (!img) return;
+      gsap.fromTo(img, { scale: 1.14, yPercent: -7 }, {
+        scale: 1.36, yPercent: 7, ease: 'none',
+        scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: .45 }
       });
     });
 

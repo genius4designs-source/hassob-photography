@@ -2230,3 +2230,18 @@ html[data-theme="light"] .packs--g .pack__badge{background:linear-gradient(180de
 .btn--solid::after,.btn--wa::after,.nav__cta::after,.nav__links-cta::after,
 .foot__wa::after,.btn--wa::before{content:none!important;display:none!important}
 .btn--wa,.btn--solid{justify-content:center;gap:0}
+
+/* one green WhatsApp mark inside any button that says WhatsApp */
+.btn--wa::before,[data-wa].btn--solid::before,.btn--solid[data-wa]::before{
+  content:"";display:inline-block;flex:none;width:16px;height:16px;margin-inline-end:8px;
+  background-color:#17A34A;
+  -webkit-mask:var(--ico-wa) center/contain no-repeat;mask:var(--ico-wa) center/contain no-repeat}
+html[data-theme="light"] .btn--wa::before,
+html[data-theme="light"] [data-wa].btn--solid::before{background-color:#0F8A3E}
+/* the green mark wins over the earlier removal rule */
+.btn--wa::before,[data-wa].btn--solid::before,.btn--solid[data-wa]::before{
+  content:""!important;display:inline-block!important;flex:none;width:16px!important;height:16px!important;
+  margin-inline-end:8px;background-color:#17A34A!important;
+  -webkit-mask:var(--ico-wa) center/contain no-repeat;mask:var(--ico-wa) center/contain no-repeat}
+html[data-theme="light"] .btn--wa::before,
+html[data-theme="light"] [data-wa].btn--solid::before{background-color:#0F8A3E!important}
