@@ -180,7 +180,11 @@
   var lbImg = document.getElementById('lb-img');
   var lbCap = document.getElementById('lb-cap');
   var lbCount = document.getElementById('lb-count');
-  var group = [], gi = 0;
+  var lbGo = document.getElementById('lb-go');
+  var group = [], gi = 0, curGroup = '';
+  /* albums that have a full session page */
+  var SESSION_PAGES = { s01: 1, s02: 1, s03: 1, s04: 1, s05: 1, s07: 1, s08: 1,
+    n03: 1, n04: 1, n07: 1, n08: 1, n09: 1, n15: 1 };
 
   function show(i) {
     if (!group.length) return;
@@ -197,8 +201,15 @@
     lbCount.textContent = (gi + 1) + ' / ' + group.length;
     var lg = root.getAttribute('lang') === 'en' ? 'cap_en' : 'cap_ar';
     lbCap.textContent = item[lg] || item.cap_ar || '';
+    /* the session page for the album on screen - only for albums that have one */
+    if (lbGo) {
+      var has = SESSION_PAGES[curGroup];
+      lbGo.hidden = !has;
+      if (has) lbGo.setAttribute('href', 'work/' + curGroup + '.html');
+    }
   }
   function openLb(g, idx) {
+    curGroup = g;
     group = DATA[g] || [];
     if (!group.length) return;
     lb.classList.add('is-open');
@@ -708,33 +719,12 @@
         vgrid.appendChild(f);
       });
       if (!vs.length) {
-        /* nothing real yet: three cards that show the shape, and read as a design
-           choice rather than a missing image. They are replaced the moment a real
-           screenshot lands in assets/reviews/. */
-        for (var k = 0; k < 3; k++) {
-          var ph = document.createElement('figure');
-          ph.className = 'voice voice--shot is-empty';
-          ph.setAttribute('aria-hidden', 'true');
-          var frame = document.createElement('div');
-          frame.className = 'voice__ph';
-          frame.innerHTML = '<span class="voice__phh"></span>' +
-                            '<span class="voice__phc">' +
-                              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                                '<path d="M4 5.4h16v10.2H9.6L4 19.4z"/><path d="M8.4 9.6h7.2M8.4 12.6h4.6"/></svg>' +
-                              '<span class="voice__phl">' + (dict['voi.ph'] || 'WhatsApp screenshot') + '</span>' +
-                            '</span>' +
-                            '<span class="voice__bub voice__bub--in"></span>' +
-                            '<span class="voice__bub voice__bub--out"></span>' +
-                            '<span class="voice__bub voice__bub--in voice__bub--short"></span>';
-          var cap = document.createElement('figcaption');
-          cap.className = 'voice__cap';
-          cap.innerHTML = '<span class="voice__name">' + (dict['voi.name'] || '') + '</span>' +
-                          '<span class="voice__date">' + (dict['voi.date'] || '') + '</span>';
-          ph.appendChild(frame); ph.appendChild(cap);
-          vgrid.appendChild(ph);
-        }
+        /* nothing real yet: no placeholder cards at all - the whole section stays
+           out of the page until a real screenshot lands in assets/reviews/ */
+        vsec.hidden = true;
+      } else {
+        vsec.hidden = false;
       }
-      vsec.hidden = false;
       var vnote = document.getElementById('voices-note');
       if (vnote) vnote.hidden = vs.length > 0;
     }

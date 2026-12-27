@@ -113,15 +113,14 @@
       },
       {
         "id": "lead",
-        "published": false,
-        "_waiting": "بتحجز قبل الفرح بكام؟ الرقم ده من اسامة نفسه، مفيش حاجة على الموقع بتقوله.",
+        "published": true,
         "q": {
           "ar": "بتحجز قبل الفرح بكام؟",
           "en": "How far ahead should I book?"
         },
         "a": {
-          "ar": "",
-          "en": ""
+          "ar": "قبل الفرح بمدة كافية للحجز.",
+          "en": "Book a good while before the wedding."
         }
       }
     ]
@@ -146,11 +145,11 @@
     "en": "Hi, I saw your portfolio and I would like to book you for my wedding."
   },
   "about": {
-    "_waiting": "نص عن أسامة من محمد. اول ما يوصل: اكتبه في body.ar و body.en وخلي published true.",
-    "published": false,
+    "_note": "نص محمد الحرفي. عشان يتغير: عدّل body.ar و body.en.",
+    "published": true,
     "body": {
-      "ar": "",
-      "en": ""
+      "ar": "أسامة حسوب بيصوّر الأفراح من أكتر من ١٥ سنة، فيلم وصور. خبرة طويلة في تغطية القاعات والسيشنات الخارجية والاستوديو.",
+      "en": "Osama Hassoub has been filming and photographing weddings for more than 15 years, covering halls, outdoor sessions and studio work."
     }
   }
 }
