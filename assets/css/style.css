@@ -1242,8 +1242,16 @@ html[data-theme="light"] .hero::before,html[dir="rtl"][data-theme="light"] .hero
 /* ===== section transitions + aperture iris ===== */
 .sec{will-change:filter,opacity}
 .motion .sec{transform-origin:50% 0}
-.iris{position:absolute;inset:0;z-index:9;pointer-events:none;background:var(--bg);
-  --r:0px;
+.iris{position:absolute;inset:0 0 auto 0;height:100svh;z-index:9;pointer-events:none;background:var(--bg);
+  /* the aperture ring grows to a few thousand px wide; without clipping here it
+     widened the whole document and let the page be dragged sideways */
+  overflow:hidden;contain:paint;
+  /* fail open: the default radius is larger than any viewport, so the section is
+     never masked unless the aperture animation actually runs and sets --r.
+     It is viewport-tall, not section-tall: a circle of viewport radius inside a
+     section thousands of px tall left the whole section black (the aperture was
+     masking content it could never uncover). */
+  --r:4000px;
   -webkit-mask-image:radial-gradient(circle at 50% 44%,transparent var(--r),#000 calc(var(--r) + 1.5px));
   mask-image:radial-gradient(circle at 50% 44%,transparent var(--r),#000 calc(var(--r) + 1.5px))}
 .iris__ring{position:absolute;top:44%;left:50%;width:calc(var(--r) * 2);height:calc(var(--r) * 2);
@@ -1645,12 +1653,12 @@ html[data-theme="light"] .booking__fig img{filter:
 /* ============================================================
    responsive hardening: phone portrait, short/landscape, small phones
    ============================================================ */
-/* A document even a few pixels wider than the viewport is enough for Android
-   Chrome to open the page zoomed out, which reads as a desktop layout squeezed
-   into one corner. Clip decorative bleed at the root so the document width is
-   always exactly the viewport width. */
-html{overflow-x:clip}
-body{overflow-x:clip;max-width:100%}
+/* Never clip at the root: `overflow-x:clip` on <html> turns the root into a
+   scroll container, which breaks smooth scrolling and every ScrollTrigger on
+   the page (the page stops scrolling and the reveal sections stay invisible).
+   The horizontal bleed is fixed at its source instead, and the body keeps
+   clipping so nothing can scroll the document sideways. */
+body{overflow-x:hidden}
 
 /* short viewports: landscape phones and squat windows. The hero hugs its content
    instead of forcing 100svh, and every piece scales down with the height. */
@@ -1712,3 +1720,8 @@ body{overflow-x:clip;max-width:100%}
   .hero__track{--ch:clamp(110px,28vh,180px)}
   .hero__figure{height:min(30vh,140px)}
 }
+
+/* nothing inside the page may widen the document: clip horizontal bleed on the
+   main column without turning anything into a scroll container (clip does not
+   create one, so the page keeps scrolling normally). */
+main{overflow-x:clip}

@@ -14,40 +14,44 @@
   window.__motion = true;
   document.documentElement.classList.add('motion');
 
+  /* [data-reveal] is opacity:0 until .in lands (app.js owns that class when it
+     runs the reveals itself). With motion on, app.js steps aside, so the class
+     was never added and every reveal block stayed invisible for good — the page
+     went black below the hero. Mark them visible up front and let GSAP animate
+     the entrance from its own inline styles. */
+  function markRevealed() {
+    var els = document.querySelectorAll('[data-reveal]:not(.in)');
+    for (var n = 0; n < els.length; n++) els[n].classList.add('in');
+  }
+  markRevealed();
+
   var small = window.matchMedia('(max-width: 880px)').matches;
   var slow = parseFloat((qs.match(/slow=([\d.]+)/) || [])[1] || 0);
   if (slow) gsap.globalTimeline.timeScale(1 / slow);
   var EASE = 'power3.out';
 
   function init() {
-    /* ---------------- Lenis smooth scroll ---------------- */
-    var lenis = null;
-    if (window.Lenis) {
-      lenis = new window.Lenis({
-        duration: small ? 0.85 : 1.15,
-        easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
-        smoothWheel: true,
-        wheelMultiplier: 0.9,
-        touchMultiplier: 1.5,
-        syncTouch: false,
-        touchInertiaMultiplier: 24
-      });
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
-      gsap.ticker.lagSmoothing(0);
+    markRevealed();
+    /* ---------------- scrolling ----------------
+       No scroll hijacking. Lenis (smoothWheel) swallowed the wheel: the page
+       moved ~2px per flick while the hero slider took the rest, and every
+       ScrollTrigger below the fold stayed unfired, so the page looked black
+       after the hero. Native scrolling + ScrollTrigger on window is enough,
+       and it removes the main source of scroll jank. */
+    ScrollTrigger.defaults({ markers: false });
 
-      /* anchors go through Lenis so the two never fight */
-      document.addEventListener('click', function (e) {
-        var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
-        if (!a) return;
-        var id = (a.getAttribute('href') || '').slice(1);
-        if (!id) return;
-        var el = document.getElementById(id);
-        if (!el) return;
-        e.preventDefault();
-        lenis.scrollTo(el, { offset: -64, duration: 1.25 });
-      }, false);
-    }
+    /* in-page anchors glide with the platform's own smooth scroll */
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var id = (a.getAttribute('href') || '').slice(1);
+      if (!id) return;
+      var el = document.getElementById(id);
+      if (!el) return;
+      e.preventDefault();
+      var top = el.getBoundingClientRect().top + window.pageYOffset - 64;
+      window.scrollTo({ top: top, behavior: 'smooth' });
+    }, false);
 
     /* ---------------- hero intro ---------------- */
     var hero = document.querySelector('.hero');
@@ -74,15 +78,10 @@
         y: small ? -18 : -40, opacity: .0, ease: 'none',
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 30%', scrub: true }
       });
-      /* the framed card recedes a touch as it leaves.
-         Fade the stage wrapper, never the cards themselves: a scrub tween writes
-         inline opacity per card (1 on the visible one, 0 on the rest) and that
-         inline value outranks the .is-active class, so every later slide stayed
-         blank. The stage has no class-driven opacity, so it is safe to tween. */
-      gsap.to('.hero__stage', {
-        opacity: .25, ease: 'none',
-        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
-      });
+      /* the hero keeps its picture while the page scrolls: no opacity tween on
+         the cards (inline opacity from a scrub outranks .is-active and blanked
+         every slide after the first) and none on the stage either — fading it
+         turned the whole first screen black as soon as you scrolled. */
       gsap.to('.hero__bar', {
         opacity: 0, ease: 'none',
         scrollTrigger: { trigger: hero, start: 'top top', end: 'center top', scrub: true }
@@ -129,12 +128,11 @@
       }
       if (sub) tl.from(sub, { y: 14, opacity: 0, duration: .65 }, '-=.28');
 
-      var content = [].slice.call(sec.querySelectorAll('[data-reveal]')).filter(function (el) {
-        return !el.classList.contains('sec-head');
-      });
-      if (content.length) {
-        tl.from(content, { y: small ? 16 : 28, opacity: 0, duration: small ? .65 : .9, stagger: small ? .06 : .1 }, words ? '-=.22' : '-=.08');
-      }
+      /* [data-reveal] blocks are not animated from GSAP any more: a `from()`
+         tween inside a paused timeline writes inline opacity:0 at creation, and
+         if the section's trigger never fires the block stays invisible for good
+         (that is what left whole sections black). They fade in from the .in
+         class the CSS already defines; the trigger below only times that. */
 
       ScrollTrigger.create({
         trigger: sec, start: 'top 84%', once: true,
@@ -154,12 +152,6 @@
       start: 'top 94%', once: true,
       onEnter: function (b) {
         gsap.from(b, { opacity: 0, y: small ? 14 : 22, duration: small ? .6 : .85, ease: EASE, stagger: .05, overwrite: true, immediateRender: false });
-      }
-    });
-    ScrollTrigger.batch('[data-reveal]:not(.sec-head)', {
-      start: 'top 92%', once: true,
-      onEnter: function (b) {
-        gsap.from(b, { opacity: 0, y: small ? 16 : 24, duration: small ? .7 : .95, ease: EASE, stagger: .06, overwrite: true, immediateRender: false });
       }
     });
 
@@ -311,13 +303,12 @@
     /* 1. each section blurs away as it leaves, next one rises clean behind it */
     var secs = document.querySelectorAll('.sec');
     Array.prototype.forEach.call(secs, function (s) {
-      gsap.fromTo(s, { filter: 'blur(0px)', opacity: 1, scale: 1 }, {
-        filter: 'blur(' + (small ? 6 : 11) + 'px)', opacity: small ? 0.5 : 0.38, scale: 0.994,
-        ease: 'none',
+      /* opacity only: blurring a whole section on scroll was the main source of
+         jank, and it dimmed content for no real gain */
+      gsap.fromTo(s, { opacity: 1 }, {
+        opacity: small ? 0.62 : 0.55, ease: 'none',
         scrollTrigger: { trigger: s, start: 'bottom 92%', end: 'bottom 18%', scrub: small ? 0.6 : 1 }
       });
-      /* it starts clean again the moment it comes back into view */
-      gsap.set(s, { clearProps: 'filter' });
     });
 
     /* 2. aperture opening into the work section */
@@ -331,7 +322,7 @@
           onLeave: function () { iris.style.willChange = 'auto'; }
         }
       });
-      st.fromTo(iris, { '--r': '0px' }, { '--r': R + 'px', ease: 'power2.inOut', duration: 1 });
+      st.fromTo(iris, { '--r': '0px' }, { '--r': R + 'px', ease: 'power2.inOut', duration: 1, immediateRender: false });
       /* one-way: once the aperture has opened, keep it open (no black band on scroll-up) */
       st.eventCallback('onComplete', function () {
         try { st.scrollTrigger.kill(); } catch (e) {}
@@ -342,7 +333,7 @@
         if (iris && getComputedStyle(iris).getPropertyValue('--r').indexOf('0px') === 0) {
           iris.style.setProperty('--r', R + 'px');
         }
-      }, 6000);
+      }, 3000);
     }
   }
 
