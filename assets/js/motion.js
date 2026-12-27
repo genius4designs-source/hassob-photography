@@ -88,13 +88,8 @@
       });
     }
 
-    /* marquee: continuous GSAP loop (seamless, track is duplicated) */
-    var mq = document.querySelector('.marquee__track');
-    if (mq) {
-      /* ar: track drifts right (left→right); en: drifts left (right→left). Track holds two copies. */
-      var mqTo = (document.documentElement.dir === 'rtl') ? 50 : -50;
-      gsap.fromTo(mq, { xPercent: 0 }, { xPercent: mqTo, duration: small ? 52 : 36, ease: 'none', repeat: -1 });
-    }
+    /* marquee: owned by app.js now (one rAF loop, so a drag can take over
+       without snapping back to a keyframe). Nothing here may touch its x. */
 
     /* ---------------- section entrances: label → heading → content ---------------- */
     var guards = [];
@@ -239,14 +234,8 @@
       });
     }
 
-    /* ---------------- marquee drift on scroll ---------------- */
-    var mq = document.querySelector('.marquee__track');
-    if (mq && !small) {
-      gsap.to(mq, {
-        xPercent: (document.documentElement.dir === 'rtl') ? 6 : -6, ease: 'none',
-        scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: true }
-      });
-    }
+    /* (the marquee used to drift on scroll too — that would fight the drag in
+       app.js, so it is gone; the strip keeps its own speed and its own position) */
 
     /* refresh once fonts and images settle */
     window.addEventListener('load', function () { ScrollTrigger.refresh(); });

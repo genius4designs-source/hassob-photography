@@ -134,7 +134,7 @@ html[dir="rtl"] .hero__scroll{transform:translateX(50%)}
 
 /* ===== marquee ===== */
 .marquee{border-block:1px solid var(--line);overflow:hidden;padding:16px 0;background:var(--bg2)}
-.marquee__track{display:flex;width:max-content;animation:slide 42s linear infinite}
+.marquee__track{display:flex;width:max-content}   /* motion is driven by app.js */
 .marquee span{font-family:var(--font-display);font-size:clamp(18px,2.4vw,30px);color:transparent;
   -webkit-text-stroke:1px var(--line-strong);padding-inline:clamp(14px,2.6vw,34px);white-space:nowrap}
 .marquee span:nth-child(even){-webkit-text-stroke:1px var(--gold-soft)}
@@ -788,7 +788,7 @@ html[data-theme="light"] .marquee span.is-gold{color:var(--gold);opacity:1}
   .marquee span{font-size:19px;padding-inline:var(--sp-3)}
   .marquee__track{animation-duration:52s}
 }
-@media(prefers-reduced-motion:reduce){.marquee__track{animation:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.marquee__track{animation:none!important}}
 
 
 /* ===================== Arabic type: modern sans (IBM Plex Sans Arabic, self-hosted) ===================== */
@@ -1375,13 +1375,10 @@ html[data-theme="light"] .hero-card::before{opacity:.28}
 .marquee__track{direction:ltr}
 @keyframes mqRTL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes mqLTR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-/* reversed at Mohammed's request: Arabic travels right→left, English left→right */
-html .marquee__track,html.motion .marquee__track{animation:mqLTR 38s linear infinite}
-html[dir="ltr"] .marquee__track,html.motion[dir="ltr"] .marquee__track{animation:mqRTL 38s linear infinite}
-html.motion .marquee__track{animation-duration:70s}
-html.motion[dir="ltr"] .marquee__track{animation-duration:70s}
-@media(max-width:900px){html .marquee__track,html.motion .marquee__track{animation-duration:52s}}
-@media(prefers-reduced-motion:reduce){.marquee__track{animation:none!important;transform:none!important}}
+/* the strip's motion lives in app.js (one rAF loop) so a drag can take over:
+   Arabic travels left→right, English right→left, and it never snaps back */
+.marquee__track{animation:none!important}
+@media(prefers-reduced-motion:reduce){.marquee__track{animation:none!important}}
 
 /* hero card scale: sits inside its column with air on both sides */
 @media(min-width:881px){

@@ -361,3 +361,106 @@
   onScroll();
   window.addEventListener('load', onScroll);
 })();
+
+/* ===================== marquee: faster + drag/scroll driven =====================
+   The strip used to be a pure CSS animation, which cannot take a drag without
+   jumping back to the keyframe position. It now runs on a single rAF loop with
+   an offset we own: the same auto motion (faster), plus finger drag, horizontal
+   wheel / trackpad, and a clean resume from wherever the hand left it.        */
+(function () {
+  var mq = document.querySelector('.marquee');
+  if (!mq) return;
+  var track = mq.querySelector('.marquee__track');
+  if (!track) return;
+
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  track.style.animation = 'none';
+  track.style.willChange = 'transform';
+
+  /* the same direction the CSS had: Arabic travels left→right, English right→left */
+  function dirSign() { return document.documentElement.getAttribute('dir') === 'ltr' ? -1 : 1; }
+  var SPEED = 95;            /* px per second — clearly faster than the old 38s pass */
+  var x = 0, half = 0, last = 0, dragging = false, lastX = 0, lastY = 0, moved = 0, axis = 0;
+  var visible = true, started = false;
+
+  function measure() {
+    var w = track.scrollWidth || track.getBoundingClientRect().width;
+    half = w / 2 || 0;
+  }
+  function wrap() {
+    if (!half) return;
+    while (x <= -half) x += half;
+    while (x > 0) x -= half;
+  }
+  function apply() { track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)'; }
+
+  function tick(t) {
+    if (!last) last = t;
+    var dt = Math.min(0.1, (t - last) / 1000);
+    last = t;
+    if (visible && !dragging && !reduce) { x += dirSign() * SPEED * dt; wrap(); apply(); }
+    requestAnimationFrame(tick);
+  }
+
+  measure();
+  requestAnimationFrame(function (t) { started = true; tick(t); });
+
+  window.addEventListener('resize', function () { measure(); wrap(); apply(); }, { passive: true });
+  if (window.ResizeObserver) { try { new ResizeObserver(function () { measure(); wrap(); }).observe(track); } catch (e) {} }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { rootMargin: '120px' }).observe(mq);
+  }
+
+  /* --- drag / swipe. touch-action:pan-y keeps vertical page scroll native --- */
+  mq.style.touchAction = 'pan-y';
+  mq.style.cursor = 'grab';
+
+  mq.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragging = true; axis = 0; moved = 0;
+    lastX = e.clientX; lastY = e.clientY;
+    mq.style.cursor = 'grabbing';
+    try { mq.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  mq.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (!axis) {
+      if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;      /* wait for intent */
+      axis = Math.abs(dx) > Math.abs(dy) ? 1 : 2;            /* 1 = sideways, 2 = vertical */
+      if (axis === 2) { dragging = false; mq.style.cursor = 'grab'; return; }
+    }
+    if (axis !== 1) return;
+    moved += Math.abs(dx);
+    x += dx; wrap(); apply();
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    mq.style.cursor = 'grab';
+  }
+  mq.addEventListener('pointerup', endDrag);
+  mq.addEventListener('pointercancel', endDrag);
+  mq.addEventListener('pointerleave', function () { if (dragging) endDrag(); });
+
+  /* a drag is not a click: swallow the click that follows any real movement.
+     Listening on window in the capture phase catches it wherever it lands. */
+  window.addEventListener('click', function (e) {
+    if (moved > 2 && mq.contains(e.target)) {
+      e.preventDefault(); e.stopPropagation(); moved = 0;
+    }
+  }, true);
+
+  /* horizontal wheel / trackpad — vertical wheel is left to the page */
+  mq.addEventListener('wheel', function (e) {
+    var dx = e.deltaX, dy = e.deltaY;
+    if (e.shiftKey && Math.abs(dx) < Math.abs(dy)) { dx = dy; dy = 0; }   /* shift+wheel = horizontal */
+    if (Math.abs(dx) <= Math.abs(dy)) return;
+    if (e.cancelable) e.preventDefault();
+    x += dx; wrap(); apply();
+  }, { passive: false });
+})();
