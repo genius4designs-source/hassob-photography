@@ -1731,6 +1731,111 @@ main{overflow-x:clip}
   .hero{padding-top:clamp(86px,12vh,100px)}
 }
 
+/* ===== whatsapp buttons (hero / booking / footer) ===== */
+.btn--wa{gap:10px}
+.btn--wa svg{width:17px;height:17px;fill:currentColor;flex:none;position:relative;z-index:1}
+.btn--wa span{position:relative;z-index:1}
+.foot__wa{margin:0 0 14px}
+
+/* ===== featured story band inside the work section ===== */
+.storyband{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(14px,2.6vw,34px);align-items:center;
+  margin-top:clamp(20px,3.2vw,36px);padding:clamp(12px,1.4vw,18px);border:1px solid var(--line);
+  border-radius:18px;background:var(--panel);transition:border-color .45s var(--ease)}
+.storyband:hover{border-color:var(--line-strong)}
+.storyband__media{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:16/9;background:var(--bg2)}
+.storyband__media img{width:100%;height:100%;object-fit:cover;filter:saturate(.96) brightness(.96);
+  transition:transform 1.1s var(--ease),filter .6s var(--ease)}
+.storyband:hover .storyband__media img{transform:scale(1.045);filter:saturate(1.02) brightness(1)}
+.storyband__body{padding:clamp(4px,.8vw,10px) clamp(2px,.8vw,8px)}
+.storyband__body,.storyband__kick,.storyband__title,.storyband__sub{display:block}
+.storyband__kick{font-family:var(--font-en);font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.storyband__title{font-family:var(--font-display);font-size:clamp(19px,2.5vw,31px);font-weight:600;
+  line-height:1.22;margin:10px 0 8px;color:var(--ivory)}
+.storyband__sub{font-size:13.5px;color:var(--dim);margin:0 0 16px;max-width:40ch;line-height:1.85}
+.storyband__go{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ivory);
+  border-bottom:1px solid var(--line-strong);padding-bottom:4px;transition:gap .35s var(--ease)}
+.storyband:hover .storyband__go{gap:13px}
+@media(max-width:860px){.storyband{grid-template-columns:1fr}}
+
+/* ===== faq ===== */
+.faq__list{margin-top:clamp(16px,2.6vw,30px);border-top:1px solid var(--line)}
+.faq__item{border-bottom:1px solid var(--line)}
+.faq__item summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;
+  padding:clamp(14px,1.9vw,19px) 0;font-family:var(--font-display);font-weight:600;
+  font-size:clamp(14.5px,1.55vw,17.5px);color:var(--ivory);list-style:none}
+.faq__item summary::-webkit-details-marker{display:none}
+.faq__item summary::after{content:"+";font-family:var(--font-en);color:var(--gold);font-size:19px;
+  line-height:1;transition:transform .35s var(--ease)}
+.faq__item[open] summary::after{transform:rotate(45deg)}
+.faq__a{padding:0 0 clamp(15px,2.1vw,21px);font-size:13.5px;line-height:1.95;color:var(--ivory);
+  opacity:.82;max-width:64ch}
+
+/* ===== testimonials ===== */
+.voices__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,22px);
+  margin-top:clamp(18px,2.8vw,32px)}
+.voice{margin:0;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2vw,26px);background:var(--panel)}
+.voice blockquote{margin:0 0 14px;font-size:13.5px;line-height:1.95;color:var(--ivory);opacity:.86}
+.voice figcaption{font-size:11.5px;color:var(--dim);letter-spacing:.05em}
+.voice--shot img{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 12px}
+/* the empty card: a phone-shaped chat frame, then the name and date slots */
+.voice--shot{padding:clamp(10px,1.1vw,14px);display:flex;flex-direction:column;gap:12px}
+.voice__ph{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;
+  aspect-ratio:1/1;border-radius:12px;padding:12px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02) 60%,rgba(255,255,255,.045));
+  border:1px solid var(--line)}
+.voice__phh{position:absolute;inset-inline:12px;top:12px;height:26px;border-radius:8px;
+  background:rgba(255,255,255,.05);border-bottom:1px solid var(--line)}
+.voice__bub{display:block;height:26px;border-radius:10px;background:rgba(255,255,255,.07)}
+.voice__bub--in{width:78%;align-self:flex-start;border-end-start-radius:3px}
+.voice__bub--out{width:64%;align-self:flex-end;background:rgba(200,161,101,.16);border-end-end-radius:3px}
+.voice__bub--short{width:48%;height:20px}
+.voice__phc{position:absolute;inset:44px 12px auto;top:calc(50% - 34px);display:flex;flex-direction:column;
+  align-items:center;gap:10px;color:var(--dim);opacity:.85}
+.voice__phc svg{width:30px;height:30px;opacity:.7}
+.voice__phl{font-size:10px;letter-spacing:.14em;color:var(--dim);font-family:var(--font-en);text-align:center}
+.voice__cap{display:flex;flex-direction:column;gap:4px;padding:0 2px 2px}
+.voice__name{font-size:12.5px;color:var(--ivory);opacity:.55}
+.voice__date{font-size:11px;color:var(--dim)}
+.voice--shot figcaption{padding:0 2px 2px}
+html[data-theme="light"] .voice__ph{background:linear-gradient(160deg,rgba(23,20,18,.05),rgba(23,20,18,.015) 60%,rgba(23,20,18,.04))}
+html[data-theme="light"] .voice__phh{background:rgba(23,20,18,.05)}
+html[data-theme="light"] .voice__bub{background:rgba(23,20,18,.07)}
+html[data-theme="light"] .voice__bub--out{background:rgba(23,20,18,.14)}
+html[data-theme="light"] .voice__sk{background:rgba(23,20,18,.10)}
+html[data-theme="light"] .voice__sk--date{background:rgba(23,20,18,.06)}
+@media(max-width:900px){.voices__grid{grid-template-columns:1fr}}
+
+/* ===== why book him: the page's own numbers ===== */
+.why__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,18px);
+  margin-top:clamp(18px,2.6vw,30px)}
+.why__tile{border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2vw,26px);background:var(--panel)}
+.why__tile b{display:block;font-family:var(--font-en);font-weight:400;font-size:clamp(28px,3.4vw,44px);
+  line-height:1;color:var(--gold);margin-bottom:10px;letter-spacing:.01em}
+.why__tile b i{font-family:var(--font-body);font-style:normal;font-size:clamp(12px,1.1vw,14px);
+  color:var(--dim);letter-spacing:0}
+.why__tile span{display:block;font-size:12.5px;line-height:1.75;color:var(--ivory);opacity:.78}
+@media(max-width:900px){.why__grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.why__grid{grid-template-columns:1fr}}
+
+/* ===== busy dates in the booking block ===== */
+.busy{margin:0 0 clamp(20px,3.2vw,32px);padding:clamp(13px,1.7vw,19px);
+  border:1px solid var(--line);border-radius:16px}
+.busy__t{display:flex;align-items:center;gap:9px;margin:0 0 11px;font-family:var(--font-en);
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.busy__t svg{width:14px;height:14px;flex:none}
+.busy__list{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.busy__list li{font-size:12.5px;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--line-strong);color:var(--dim)}
+
+/* ===== footer quick links ===== */
+.foot__links{display:flex;flex-wrap:wrap;gap:clamp(10px,2vw,24px);margin-bottom:clamp(16px,2.4vw,24px)}
+.foot__links a{font-size:12.5px;color:var(--dim);border-bottom:1px solid transparent;padding-bottom:2px;
+  transition:color .35s var(--ease),border-color .35s var(--ease)}
+.foot__links a:hover{color:var(--ivory);border-color:var(--line-strong)}
+
+/* a section that has nothing to say stays out of the flow entirely */
+[hidden]{display:none!important}
+
 /* ============================================================
    LIGHT MODE = PAPER & INK. No coloured glow, no lilac rim.
    Depth comes from one quiet grey shadow; the lilac/rose rim
@@ -1976,6 +2081,15 @@ body.is-albv{overflow:hidden}
 /* aperture ring in light mode: neutral, but visible enough to read the motion */
 html[data-theme="light"] .iris__ring{border-color:rgba(23,20,18,.30)!important;box-shadow:0 0 46px rgba(23,20,18,.12)!important}
 html[data-theme="light"] .iris__ring::before{opacity:.35!important}
+
+/* new blocks, in paper & ink */
+html[data-theme="light"] .storyband{background:#fff;border-color:rgba(23,20,18,.12)}
+html[data-theme="light"] .storyband__media{background:#EDEAE4}
+html[data-theme="light"] .voice{background:#fff;border-color:rgba(23,20,18,.12)}
+html[data-theme="light"] .why__tile{background:#fff;border-color:rgba(23,20,18,.12)}
+html[data-theme="light"] .busy{border-color:rgba(23,20,18,.12);background:rgba(255,255,255,.62)}
+html[data-theme="light"] .busy__list li{border-color:rgba(23,20,18,.18)}
+html[data-theme="light"] .faq__item summary::after{color:var(--ivory)}
 
 /* ===== no blur anywhere: photos and type stay sharp ===== */
 *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

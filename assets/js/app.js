@@ -344,9 +344,10 @@
     var off = qs.split('top=')[1].split('&')[0];
     document.documentElement.style.marginTop = (-parseInt(off,10)) + 'px';
   }
-  if (qs.indexOf('theme=light') > -1) applyTheme('light');
-  if (qs.indexOf('theme=gold') > -1) applyTheme('gold');
-  if (qs.indexOf('lang=en') > -1) applyLang('en');
+  var mt = qs.match(/[?&]theme=(light|dark|gold)/);
+  if (mt) applyTheme(mt[1]);
+  var ml = qs.match(/[?&]lang=(ar|en)/);
+  if (ml) applyLang(ml[1]);
   var mm = qs.match(/[?&]y=(\d+)/);
   if (mm) { var yy = parseInt(mm[1], 10); setTimeout(function () { window.scrollTo(0, yy); }, 900); setTimeout(function () { window.scrollTo(0, yy); }, 2200); }
   if (qs.indexOf('offsets') > -1) {
@@ -598,7 +599,151 @@
     [].forEach.call(document.querySelectorAll('.film__time[data-time]'), function (el) {
       el.textContent = digits(el.getAttribute('data-time'), !en);
     });
+    [].forEach.call(document.querySelectorAll('[data-num]'), function (el) {
+      el.textContent = digits(el.getAttribute('data-num'), !en);
+    });
   }
   document.addEventListener('instinct:lang', paint);
   paint();
+})();
+
+/* ================= content that waits for Osama =====================
+   FAQ answers, testimonials and booked dates all live in one file:
+   assets/data/site-content.json. Anything with published:false is not
+   rendered, and its whole section stays hidden — nothing invented ever
+   reaches the page. WhatsApp links take their prefilled message from the
+   same file, so the message follows the active language.
+   ==================================================================== */
+(function () {
+  var WA = 'https://wa.me/201090039004';
+  var CFG = null;
+  function lang() { return document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'ar'; }
+
+  function paintWA() {
+    var msg = (CFG && CFG.whatsapp && CFG.whatsapp[lang()]) || '';
+    [].forEach.call(document.querySelectorAll('a[data-wa]'), function (a) {
+      a.setAttribute('href', WA + (msg ? '?text=' + encodeURIComponent(msg) : ''));
+      a.setAttribute('target', '_blank');
+      a.setAttribute('rel', 'noopener');
+    });
+  }
+
+  function fmtDate(iso) {
+    try {
+      var d = new Date(iso + 'T12:00:00');
+      if (isNaN(d)) return iso;
+      return new Intl.DateTimeFormat(lang() === 'ar' ? 'ar-EG' : 'en-GB',
+        { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+    } catch (e) { return iso; }
+  }
+
+  function render() {
+    var L = lang();
+
+    var fsec = document.getElementById('faq'), flist = document.getElementById('faq-list');
+    if (fsec && flist) {
+      var items = ((CFG.faq && CFG.faq.items) || []).filter(function (it) {
+        return it.published && it.a && it.a[L];
+      });
+      flist.textContent = '';
+      items.forEach(function (it) {
+        var d = document.createElement('details');
+        d.className = 'faq__item';
+        var s = document.createElement('summary');
+        s.textContent = (it.q && it.q[L]) || '';
+        var a = document.createElement('div');
+        a.className = 'faq__a';
+        a.textContent = it.a[L];
+        d.appendChild(s); d.appendChild(a); flist.appendChild(d);
+      });
+      fsec.hidden = !(CFG.faq && CFG.faq.published && items.length);
+    }
+
+    var vsec = document.getElementById('voices'), vgrid = document.getElementById('voices-grid');
+    if (vsec && vgrid) {
+      var tcfg = CFG.testimonials || {};
+      var DICT = {};
+      try { DICT = JSON.parse(document.getElementById('i18n').textContent); } catch (e) {}
+      var dict = (DICT[L] || {});
+      var vs = (tcfg.published ? (tcfg.items || []) : []).filter(function (t) {
+        return t && (t.img || (t.quote && t.quote[L]));
+      });
+      vgrid.textContent = '';
+      vs.forEach(function (t) {
+        var f = document.createElement('figure');
+        f.className = 'voice' + (t.img ? ' voice--shot' : '');
+        if (t.img) {
+          var im = document.createElement('img');
+          im.src = t.img;
+          im.alt = (t.alt && t.alt[L]) || t.name || '';
+          im.loading = 'lazy';
+          im.decoding = 'async';
+          f.appendChild(im);
+        }
+        if (t.quote && t.quote[L]) {
+          var q = document.createElement('blockquote');
+          q.textContent = '«' + t.quote[L] + '»';
+          f.appendChild(q);
+        }
+        var c = document.createElement('figcaption');
+        var when = t.date ? fmtDate(t.date) : '';
+        var where = (t.context && t.context[L]) || '';
+        c.textContent = (t.name || '') + (when || where ? ' — ' + [where, when].filter(Boolean).join(' · ') : '');
+        f.appendChild(c);
+        vgrid.appendChild(f);
+      });
+      if (!vs.length) {
+        /* nothing real yet: three cards that show the shape, and read as a design
+           choice rather than a missing image. They are replaced the moment a real
+           screenshot lands in assets/reviews/. */
+        for (var k = 0; k < 3; k++) {
+          var ph = document.createElement('figure');
+          ph.className = 'voice voice--shot is-empty';
+          ph.setAttribute('aria-hidden', 'true');
+          var frame = document.createElement('div');
+          frame.className = 'voice__ph';
+          frame.innerHTML = '<span class="voice__phh"></span>' +
+                            '<span class="voice__phc">' +
+                              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                                '<path d="M4 5.4h16v10.2H9.6L4 19.4z"/><path d="M8.4 9.6h7.2M8.4 12.6h4.6"/></svg>' +
+                              '<span class="voice__phl">' + (dict['voi.ph'] || 'WhatsApp screenshot') + '</span>' +
+                            '</span>' +
+                            '<span class="voice__bub voice__bub--in"></span>' +
+                            '<span class="voice__bub voice__bub--out"></span>' +
+                            '<span class="voice__bub voice__bub--in voice__bub--short"></span>';
+          var cap = document.createElement('figcaption');
+          cap.className = 'voice__cap';
+          cap.innerHTML = '<span class="voice__name">' + (dict['voi.name'] || '') + '</span>' +
+                          '<span class="voice__date">' + (dict['voi.date'] || '') + '</span>';
+          ph.appendChild(frame); ph.appendChild(cap);
+          vgrid.appendChild(ph);
+        }
+      }
+      vsec.hidden = false;
+      var vnote = document.getElementById('voices-note');
+      if (vnote) vnote.hidden = vs.length > 0;
+    }
+
+    var bsec = document.getElementById('busy'), blist = document.getElementById('busy-list');
+    if (bsec && blist) {
+      var bs = ((CFG.busy_dates && CFG.busy_dates.items) || []).filter(function (b) { return b && b.date; });
+      blist.textContent = '';
+      bs.forEach(function (b) {
+        var li = document.createElement('li');
+        li.textContent = fmtDate(b.date) + (b.note && b.note[L] ? ' · ' + b.note[L] : '');
+        blist.appendChild(li);
+      });
+      bsec.hidden = !(CFG.busy_dates && CFG.busy_dates.published && bs.length);
+    }
+  }
+
+  function apply() { if (!CFG) return; paintWA(); render(); }
+
+  if (window.fetch) {
+    fetch('assets/data/site-content.json', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { CFG = d; apply(); })
+      .catch(function () { /* sections stay hidden; whatsapp links keep their plain href */ });
+  }
+  document.addEventListener('instinct:lang', apply);
 })();

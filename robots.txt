@@ -1,2 +1,4 @@
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://genius4designs-source.github.io/hassob-photography/sitemap.xml

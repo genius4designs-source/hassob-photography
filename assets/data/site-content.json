@@ -1,0 +1,123 @@
+{
+  "_note": "كل حاجة مخفية أو ناقصة بتتظبط من الملف ده. أي عنصر published:false مش بيظهر على الموقع خالص. لما الإجابة توصل: اكتبها في a.ar و a.en وحوّل published لـ true.",
+  "faq": {
+    "published": true,
+    "items": [
+      {
+        "id": "inside",
+        "published": true,
+        "q": {
+          "ar": "إيه اللي جوه الباقة؟",
+          "en": "What's in a package?"
+        },
+        "a": {
+          "ar": "كل باقة فيها سيشن خارجي، عدد صور مفتوح، وألبوم مطبوع وبرواز، ولينك عليه كل الصور. اللي بيختلف بين الباقات هو مقاس الألبوم والبرواز.",
+          "en": "Every package includes an outdoor session, an open number of photos, a printed album with a frame, and a link to all the photos. What changes between packages is the album and frame size."
+        }
+      },
+      {
+        "id": "how",
+        "published": true,
+        "q": {
+          "ar": "إزاي أحجز؟",
+          "en": "How do I book?"
+        },
+        "a": {
+          "ar": "تكلمني على الواتساب أو تتصل، وتقولّي تاريخ الفرح والمكان. بعد كده نحدد الباقة والميعاد.",
+          "en": "Message me on WhatsApp or call, and tell me the wedding date and the venue. Then we settle the package and the date."
+        }
+      },
+      {
+        "id": "deposit",
+        "published": true,
+        "q": {
+          "ar": "الحجز بيبقى بمقدم كام؟",
+          "en": "How much is the deposit?"
+        },
+        "a": {
+          "ar": "الحجز بمقدم ١٥٠٠ جنيه، والباقي بيتحاسب آخر يوم الفرح.",
+          "en": "Booking is a 1,500 EGP deposit, and the rest is paid on the wedding day."
+        }
+      },
+      {
+        "id": "delivery",
+        "published": true,
+        "q": {
+          "ar": "بستلم إيه وبعد قد إيه؟",
+          "en": "What do I get, and when?"
+        },
+        "a": {
+          "ar": "بعد الفرح بـ ١٥ يوم بتستلم الألبوم والبرواز ولينك بكل الصور.",
+          "en": "Fifteen days after the wedding you get the album, the frame, and a link with every photo."
+        }
+      },
+      {
+        "id": "count",
+        "published": false,
+        "_waiting": "عدد الصور — الباقات على الموقع مكتوب فيها «عدد صور مفتوح»، محتاج تأكيد أسامة قبل ما نكتبها كإجابة",
+        "q": {
+          "ar": "باخد كام صورة؟",
+          "en": "How many photos do I get?"
+        },
+        "a": {
+          "ar": null,
+          "en": null
+        }
+      },
+      {
+        "id": "where",
+        "published": false,
+        "_waiting": "المحافظات وأماكن التصوير ورسوم السفر بره القاهرة",
+        "q": {
+          "ar": "بتصوّر في أي محافظات؟",
+          "en": "Which cities do you cover?"
+        },
+        "a": {
+          "ar": null,
+          "en": null
+        }
+      },
+      {
+        "id": "video",
+        "published": false,
+        "_waiting": "هل الفيديو جوه الباقة ولا خدمة لوحده، وبكام",
+        "q": {
+          "ar": "فيه فيديو جوه الباقة؟",
+          "en": "Is video part of the package?"
+        },
+        "a": {
+          "ar": null,
+          "en": null
+        }
+      },
+      {
+        "id": "postpone",
+        "published": false,
+        "_waiting": "سياسة التأجيل والإلغاء واسترداد المقدم",
+        "q": {
+          "ar": "لو الفرح اتأجل أو اتلغى؟",
+          "en": "What if the wedding is postponed or cancelled?"
+        },
+        "a": {
+          "ar": null,
+          "en": null
+        }
+      }
+    ]
+  },
+  "testimonials": {
+    "_waiting": "سكرينات محادثة واتساب حقيقية بس. كل عنصر: img (assets/reviews/xxx.webp) + name + date (YYYY-MM-DD) + alt اختياري. القسم كله مخفي لحد ما published:true وأول عنصر حقيقي.",
+    "published": false,
+    "items": []
+  },
+  "busy_dates": {
+    "published": false,
+    "_waiting": "التواريخ المحجوزة من أسامة — تاريخ + ملاحظة اختيارية",
+    "items": []
+  },
+  "whatsapp": {
+    "ar": "السلام عليكم، شفت البورتفوليو وعايز أحجز فرحي معاك.\nالتاريخ: \nالمكان: ",
+    "en": "Hi, I saw your portfolio and I'd like to book you for my wedding.\nDate: \nVenue: "
+  },
+  "_source": "الأسئلة اللي فيها إجابة منشورة مبنية على نص صفحة «إزاي نحجز» بتاعة أسامة (مقدم ١٥٠٠، تسليم ١٥ يوم، الحجز على الواتساب/التليفون) وعلى قايمة الباقات. الباقي مستني أسامة."
+}
