@@ -362,6 +362,21 @@
     }, 300);
   }
 
+  /* fail open: whatever an animation did, the first screen's words stay visible */
+  function heroGuard() {
+    if ((window.scrollY || 0) > 40) return;
+    ['.hero__text', '.hero__bar'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (!el) return;
+      if (parseFloat(getComputedStyle(el).opacity) < 0.9) el.style.opacity = '1';
+    });
+  }
+  heroGuard();
+  window.addEventListener('scroll', heroGuard, { passive: true });
+  window.addEventListener('load', heroGuard);
+  setTimeout(heroGuard, 800);
+  setTimeout(heroGuard, 2200);
+
   onScroll();
   window.addEventListener('load', onScroll);
 })();

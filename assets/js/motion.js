@@ -74,16 +74,21 @@
         yPercent: small ? -4 : -8, ease: 'none',
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
       });
+      /* the copy drifts, it never fades: a scrubbed opacity tween left the whole
+         first screen black as soon as ScrollTrigger's start position went stale
+         on a phone (address bar collapsing, a restored scroll position), and the
+         text stayed invisible even back at the top. Content stays visible. */
       gsap.to('.hero__text', {
-        y: small ? -18 : -40, opacity: .0, ease: 'none',
+        y: small ? -18 : -40, ease: 'none',
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 30%', scrub: true }
       });
       /* the hero keeps its picture while the page scrolls: no opacity tween on
          the cards (inline opacity from a scrub outranks .is-active and blanked
          every slide after the first) and none on the stage either — fading it
          turned the whole first screen black as soon as you scrolled. */
+      /* same reason: the slide counter keeps its opacity and simply scrolls away */
       gsap.to('.hero__bar', {
-        opacity: 0, ease: 'none',
+        y: small ? -8 : -14, ease: 'none',
         scrollTrigger: { trigger: hero, start: 'top top', end: 'center top', scrub: true }
       });
     }
