@@ -53,54 +53,62 @@
       },
       {
         "id": "count",
-        "published": false,
-        "_waiting": "عدد الصور — الباقات على الموقع مكتوب فيها «عدد صور مفتوح»، محتاج تأكيد أسامة قبل ما نكتبها كإجابة",
+        "published": true,
         "q": {
           "ar": "باخد كام صورة؟",
           "en": "How many photos do I get?"
         },
         "a": {
-          "ar": null,
-          "en": null
+          "ar": "عدد الصور مفتوح في كل الباقات، مفيش عدد محدد.",
+          "en": "The number of photos is open in every package. There is no fixed number."
         }
       },
       {
         "id": "where",
-        "published": false,
-        "_waiting": "المحافظات وأماكن التصوير ورسوم السفر بره القاهرة",
+        "published": true,
         "q": {
-          "ar": "بتصوّر في أي محافظات؟",
-          "en": "Which cities do you cover?"
+          "ar": "بتصوّر فين؟",
+          "en": "Where do you shoot?"
         },
         "a": {
-          "ar": null,
-          "en": null
+          "ar": "بصوّر في كل محافظات مصر.",
+          "en": "I shoot in every governorate in Egypt."
         }
       },
       {
         "id": "video",
-        "published": false,
-        "_waiting": "هل الفيديو جوه الباقة ولا خدمة لوحده، وبكام",
+        "published": true,
         "q": {
           "ar": "فيه فيديو جوه الباقة؟",
           "en": "Is video part of the package?"
         },
         "a": {
-          "ar": null,
-          "en": null
+          "ar": "الفيديو بره الباقة، بيتكلم لوحده.",
+          "en": "Video is outside the package, agreed separately."
         }
       },
       {
         "id": "postpone",
-        "published": false,
-        "_waiting": "سياسة التأجيل والإلغاء واسترداد المقدم",
+        "published": true,
         "q": {
-          "ar": "لو الفرح اتأجل أو اتلغى؟",
-          "en": "What if the wedding is postponed or cancelled?"
+          "ar": "ولو الفرح اتأجل؟",
+          "en": "What if the wedding is postponed?"
         },
         "a": {
-          "ar": null,
-          "en": null
+          "ar": "التأجيل عادي، بنتفق على تاريخ تاني.",
+          "en": "Postponing is fine. We agree on another date."
+        }
+      },
+      {
+        "id": "cancel",
+        "published": true,
+        "q": {
+          "ar": "ولو ألغيت؟",
+          "en": "What if I cancel?"
+        },
+        "a": {
+          "ar": "لو ألغيت خلال أول أسبوع من الحجز، بتاخد عربونك كامل. بعد الأسبوع، المقدم ١٥٠٠ جنيه مش بيرجع. والمقدم بيتخصم من إجمالي الباقة وقت الفرح.",
+          "en": "If you cancel within the first week of booking, you get the full deposit back. After that week the 1,500 EGP deposit is not refundable. Either way the deposit comes off the package total on the wedding day."
         }
       }
     ]
