@@ -9,12 +9,19 @@
 
   var DATA = {};
   try { DATA = JSON.parse(document.getElementById('lb-data').textContent); } catch (e) {}
-  /* weddings and couples only: the print flat-lays stay in the albums section */
-  var ORDER = ['s01', 's02', 's03', 's04', 's05', 's07', 's08', 'n03', 'n04', 'n07', 'n08', 'n09', 'n15'];
+  /* Only photographs that work in the hero's tall card make it into the slider:
+     each one carries its own focal point, because a single centre crop cut heads
+     off the portraits and turned the detail frames into legs and hands. Every
+     photo not listed here stays in its album. */
+  var FOCUS = {"n03-01":50,"n03-04":50,"n03-05":50,"n03-06":50,"n04-01":50,"n04-02":50,"n04-03":50,"n04-04":50,"n04-05":50,"n07-01":50,"n07-03":50,"n08-01":50,"n08-02":50,"n08-03":50,"n08-04":50,"n08-05":50,"n08-06":50,"n09-01":50,"s02-09":50,"s02-11":50,"s02-13":50,"s02-14":50,"s02-15":50,"s02-18":50,"s01-07":22,"s01-08":20,"s03-03":18,"s03-06":14,"s04-03":14};
+  var ORDER = ['s01', 's02', 's03', 's04', 's05', 's07', 's08', 'n03', 'n04', 'n07', 'n08', 'n09'];
   var pool = [];
   ORDER.forEach(function (g) {
     (DATA[g] || []).forEach(function (it) {
-      if (it && it.full) pool.push({ src: it.full, alt: it.alt || '' });
+      if (!it || !it.full) return;
+      var id = it.full.split('/').pop().replace('.webp', '');
+      if (!(id in FOCUS)) return;
+      pool.push({ src: it.full, alt: it.alt || '', y: FOCUS[id] });
     });
   });
   if (!pool.length) return;
@@ -52,6 +59,7 @@
     var p = photo(k), img = card.querySelector('.hero-card__img');
     if (!img) return;
     img.alt = p.alt;
+    img.style.objectPosition = '50% ' + p.y + '%';   /* its own crop point */
     img.src = p.src;
     var pre = new Image();
     pre.src = p.src;
@@ -64,10 +72,13 @@
     });
   }
 
+  var FX = ['a', 'b', 'c'], fxAt = 0;
   function step(dir) {
     if (busy) return;
     busy = true;
     pos += dir;
+    /* every slide enters with a different move: zoom-in, wipe, push */
+    track.setAttribute('data-fx', FX[fxAt++ % FX.length]);
     var back = cards[1 - front];
     load(back, pos);                 /* the incoming photo is fetched before the fade */
     show(1 - front);

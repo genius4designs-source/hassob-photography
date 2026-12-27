@@ -113,6 +113,7 @@
     var secs = gsap.utils.toArray('main > section').filter(function (s) { return !s.classList.contains('hero'); });
 
     secs.forEach(function (sec) {
+      if (sec.id === 'about') return;   /* has its own replaying entrance below */
       var num = sec.querySelector('.sec-head__num');
       var label = sec.querySelector('.sec-head__label');
       var h2 = sec.querySelector('.sec-head h2');
@@ -151,67 +152,52 @@
     ScrollTrigger.batch('.film, .pack, .principle, .step, .stat, .hall, .plate', {
       start: 'top 94%', once: true,
       onEnter: function (b) {
+        b = b.filter(function (el) { return !el.closest('#about'); });
+        if (!b.length) return;
         gsap.from(b, { opacity: 0, y: small ? 14 : 22, duration: small ? .6 : .85, ease: EASE, stagger: .05, overwrite: true, immediateRender: false });
       }
     });
 
-    /* ---------------- scrub: images drift inside their cards ---------------- */
-    if (!small) {
-      gsap.utils.toArray('.tile img').forEach(function (img) {
-        var host = img.closest('.tile') || img.parentNode;
-        gsap.fromTo(img, { yPercent: -5 }, {
-          yPercent: 5, ease: 'none',
-          scrollTrigger: { trigger: host, start: 'top bottom', end: 'bottom top', scrub: true }
-        });
-      });
-      gsap.utils.toArray('.plate img').forEach(function (img) {
-        gsap.fromTo(img, { scale: 1.06, yPercent: -3 }, {
-          scale: 1.12, yPercent: 3, ease: 'none',
-          scrollTrigger: { trigger: img.closest('.plate') || img, start: 'top bottom', end: 'bottom top', scrub: true }
-        });
-      });
-    }
+    /* ---------------- #about: the entrance plays again every time it returns ----------------
+       Driven by visibility, not by a scroll trigger: the moment the section is
+       fully out of view it goes back to its starting state, so the next visit
+       replays the whole entrance instead of finding a section already still. */
+    var aboutSec = document.getElementById('about');
+    if (aboutSec) {
+      var aNum = aboutSec.querySelector('.sec-head__num');
+      var aLabel = aboutSec.querySelector('.sec-head__label');
+      var aWords = splitHead(aboutSec.querySelector('.sec-head h2'));
+      var aReveals = gsap.utils.toArray('#about [data-reveal]');
+      var aStats = gsap.utils.toArray('#about .stat');
 
-    /* ---------------- scrub: section heads drift up as they pass ---------------- */
-    if (!small) {
-      secs.forEach(function (sec) {
-        var head = sec.querySelector('.sec-head');
-        if (!head) return;
-        gsap.fromTo(head, { y: 14 }, {
-          y: -14, ease: 'none',
-          scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 25%', scrub: true }
-        });
+      var aTl = gsap.timeline({
+        paused: true, defaults: { ease: EASE },
+        onStart: function () { aReveals.forEach(function (el) { el.classList.add('in'); }); }
       });
-    }
+      if (aNum) aTl.from(aNum, { y: 10, opacity: 0, duration: .5 }, 0);
+      if (aLabel) aTl.from(aLabel, { y: 12, opacity: 0, duration: .55 }, .07);
+      if (aWords && aWords.length) aTl.from(aWords, { yPercent: 55, opacity: 0, duration: small ? .55 : .8, stagger: small ? .02 : .04 }, .14);
+      if (aStats.length) aTl.from(aStats, { y: small ? 16 : 26, opacity: 0, duration: .7, stagger: .08 }, .3);
 
-    /* ---------------- counters ---------------- */
-    gsap.utils.toArray('.stat b').forEach(function (b) {
-      var target = parseInt((b.textContent || '').replace(/[^\d]/g, ''), 10);
-      if (!target || isNaN(target)) return;
-      var o = { v: 0 };
-      var started = false;
-      b.textContent = '0';
-      ScrollTrigger.create({
-        trigger: b, start: 'top 92%', once: true,
-        onEnter: function () {
-          if (started) return;
-          started = true;
-          gsap.to(o, {
-            v: target, duration: small ? 1 : 1.7, ease: 'power2.out',
-            onUpdate: function () { b.textContent = Math.round(o.v); },
-            onComplete: function () { b.textContent = target; }
-          });
-        }
-      });
-    });
-
-    /* ---------------- gold thread: drawn with scroll between sections ---------------- */
-    var thread = document.querySelector('.thread i');
-    if (thread) {
-      gsap.to(thread, {
-        '--p': 1, ease: 'none',
-        scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: .35 }
-      });
+      var aboutPlays = 0;
+      function aboutReset() {
+        aTl.pause(0);
+        aReveals.forEach(function (el) { el.classList.remove('in'); });
+      }
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) {
+          var e = es[0];
+          if (e.isIntersecting && e.intersectionRatio >= .15) {
+            aboutPlays++;
+            if (aboutPlays === 1) { aTl.play(0); } else { aTl.restart(true); }
+          } else if (!e.isIntersecting) {
+            aboutReset();
+          }
+        }, { threshold: [0, .15, .35] }).observe(aboutSec);
+      } else {
+        aTl.play(0);
+      }
+      window.__aboutPlays = function () { return aboutPlays; };
     }
 
     /* ---------------- safety net ---------------- */

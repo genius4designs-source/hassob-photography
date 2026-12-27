@@ -132,6 +132,23 @@ html[dir="rtl"] .hero__scroll{transform:translateX(50%)}
   .hero__scroll{display:none}
 }
 
+/* ===== hero slides: three different entrances, so a change is felt ===== */
+.hero__track[data-fx="a"] .hero-card.is-active .hero-card__img{animation:heroKen 7s cubic-bezier(.22,.61,.36,1) both}
+@keyframes heroKen{from{transform:scale(1.16)}to{transform:scale(1)}}
+
+.hero__track[data-fx="b"] .hero-card.is-active{animation:heroWipe 1.05s cubic-bezier(.66,0,.34,1) both}
+@keyframes heroWipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+html[dir="rtl"] .hero__track[data-fx="b"] .hero-card.is-active{animation-name:heroWipeRtl}
+@keyframes heroWipeRtl{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+.hero__track[data-fx="c"] .hero-card.is-active{animation:heroPush 1.1s cubic-bezier(.33,1,.68,1) both}
+@keyframes heroPush{from{transform:translateY(10%) scale(.93);opacity:.35}to{transform:translateY(0) scale(1);opacity:1}}
+
+@media(prefers-reduced-motion:reduce){
+  .hero__track[data-fx] .hero-card.is-active,
+  .hero__track[data-fx] .hero-card.is-active .hero-card__img{animation:none!important}
+}
+
 /* ===== marquee ===== */
 .marquee{border-block:1px solid var(--line);overflow:hidden;padding:16px 0;background:var(--bg2)}
 .marquee__track{display:flex;width:max-content}   /* motion is driven by app.js */
@@ -778,7 +795,20 @@ h2{font-size:clamp(var(--fs-32),3.6vw,var(--fs-48));line-height:1.15}
 html.motion .marquee__track{animation:none}
 .marquee span{font-family:var(--font-display);font-size:clamp(20px,2.4vw,32px);color:var(--ivory);
   opacity:.72;padding-inline:var(--sp-4);white-space:nowrap;letter-spacing:.02em;-webkit-text-stroke:0}
-.marquee span.is-gold{color:var(--gold);opacity:1}
+/* the band's words: three violet weights between the white and the grey,
+   so the strip reads as a palette rather than one flat colour */
+.marquee span.is-white{color:#F3EDE2;opacity:.92;-webkit-text-stroke:0}
+.marquee span.is-grey{color:#9A94A8;opacity:.9;-webkit-text-stroke:0}
+.marquee span.is-v1{color:#B9A6FF;opacity:1;-webkit-text-stroke:0}
+.marquee span.is-v2{color:#8B78F0;opacity:1;-webkit-text-stroke:0}
+.marquee span.is-v3{color:#6C55D8;opacity:1;-webkit-text-stroke:0}
+.marquee i{color:#8B78F0;opacity:.6}
+html[data-theme="light"] .marquee span.is-white{color:#171412;opacity:.9}
+html[data-theme="light"] .marquee span.is-grey{color:#7C7770;opacity:.9}
+html[data-theme="light"] .marquee span.is-v1{color:#6E5AC8;opacity:1}
+html[data-theme="light"] .marquee span.is-v2{color:#4F3BAE;opacity:1}
+html[data-theme="light"] .marquee span.is-v3{color:#3A2B84;opacity:1}
+html[data-theme="light"] .marquee i{color:#4F3BAE;opacity:.5}
 .marquee i{font-style:normal;font-size:10px;color:var(--gold);opacity:.85;line-height:1}
 html[data-theme="light"] .marquee{background:var(--bg2)}
 html[data-theme="light"] .marquee span{opacity:.7}
@@ -2116,3 +2146,23 @@ html.brand-idle .brand,html.nav-idle .nav{filter:none!important}
 @keyframes brandIn{0%{opacity:.15;transform:translateY(5px) scale(.9)}55%{opacity:1}100%{opacity:1;transform:none}}
 html[data-theme="dark"] .packs--g .pack,
 html[data-theme="dark"] .packs--g .pack--top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* ===== aperture gates: one consistent transition between every section =====
+   Same motif as the gallery's camera opening, scrubbed by scroll so the page
+   reads as one continuous journey instead of separate blocks. Transforms only:
+   no blur, no filters, nothing heavy on phones. */
+.gate{position:relative;height:clamp(80px,12vh,132px);display:grid;place-items:center;overflow:hidden;contain:paint;pointer-events:none}
+.gate__line{position:absolute;left:0;right:0;top:50%;height:1px;transform-origin:50% 50%;
+  background:linear-gradient(90deg,transparent,rgba(243,237,226,.26) 24%,rgba(243,237,226,.26) 76%,transparent)}
+.gate__ring{position:relative;width:clamp(44px,5vw,62px);aspect-ratio:1/1;border-radius:50%;
+  border:1px solid rgba(243,237,226,.30);background:var(--bg);display:grid;place-items:center;transform-origin:50% 50%}
+.gate__ring i{position:absolute;inset:5px;border-radius:50%;border:1px solid transparent;
+  border-top-color:rgba(139,120,240,.85);transform-origin:50% 50%}
+.gate__ring i:nth-child(2){inset:11px;border-top-color:rgba(185,166,255,.5)}
+.gate__ring i:nth-child(3){inset:17px;border-top-color:rgba(108,85,216,.75)}
+html[data-theme="light"] .gate__line{background:linear-gradient(90deg,transparent,rgba(23,20,18,.20) 24%,rgba(23,20,18,.20) 76%,transparent)}
+html[data-theme="light"] .gate__ring{border-color:rgba(23,20,18,.22);background:var(--bg)}
+html[data-theme="light"] .gate__ring i{border-top-color:rgba(79,59,174,.8)}
+html[data-theme="light"] .gate__ring i:nth-child(2){border-top-color:rgba(110,90,200,.5)}
+html[data-theme="light"] .gate__ring i:nth-child(3){border-top-color:rgba(58,43,132,.75)}
+@media (prefers-reduced-motion:reduce){.gate{height:clamp(56px,8vh,92px)}}
