@@ -2145,3 +2145,8 @@ html.brand-idle .brand,html.nav-idle .nav{filter:none!important}
 html[data-theme="dark"] .packs--g .pack,
 html[data-theme="dark"] .packs--g .pack--top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
+
+/* ===== light theme: film cards read as photographs, not as a dark smudge ===== */
+html[data-theme="light"] .film{background:#EDE9E2}
+html[data-theme="light"] .film::after{background:linear-gradient(transparent 52%,rgba(23,20,18,.52))}
+html[data-theme="light"] .film__play{border-color:rgba(255,255,255,.75)}
