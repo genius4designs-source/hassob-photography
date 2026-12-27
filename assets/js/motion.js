@@ -158,31 +158,41 @@
       }
     });
 
-    /* ---------------- aperture gates: the same transition between every section ----------------
-       The aperture opens every time a gate reaches the screen, whichever way the
-       page is moving: scrolling down it opens as it comes up from below, scrolling
-       back up it opens again as it comes down from above. Leaving the screen puts
-       it back in its closed state, ready to play once more. */
-    gsap.utils.toArray('.gate').forEach(function (gate) {
-      var ring = gate.querySelector('.gate__ring');
-      var line = gate.querySelector('.gate__line');
-      var blades = gate.querySelectorAll('.gate__ring i');
-
-      var tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });
-      if (line) tl.fromTo(line, { scaleX: .12, opacity: .18 }, { scaleX: 1, opacity: 1, duration: .75 }, 0);
-      if (ring) tl.fromTo(ring, { scale: .5, rotate: -35 }, { scale: 1, rotate: 0, duration: .95 }, 0);
-      [].forEach.call(blades, function (b, i) {
-        tl.fromTo(b, { rotate: 0 }, { rotate: (i % 2 ? -1 : 1) * (90 + i * 45), duration: 1.15, ease: 'power2.out' }, 0);
-      });
-
+    /* ---------------- counters: the numbers roll up as they come in ---------------- */
+    gsap.utils.toArray('.stat b').forEach(function (b) {
+      if (b.closest('#about')) return;   /* the about block runs its own, so it can replay */
+      var target = parseInt((b.textContent || '').replace(/[^\d]/g, ''), 10);
+      if (!target || isNaN(target)) return;
+      var o = { v: 0 }, started = false;
+      b.textContent = '0';
       ScrollTrigger.create({
-        trigger: gate, start: 'top 94%', end: 'bottom 6%',
-        onEnter: function () { tl.play(0); },
-        onEnterBack: function () { tl.play(0); },
-        onLeave: function () { tl.pause(0); },
-        onLeaveBack: function () { tl.pause(0); }
+        trigger: b, start: 'top 92%', once: true,
+        onEnter: function () {
+          if (started) return;
+          started = true;
+          gsap.to(o, { v: target, duration: small ? 1 : 1.7, ease: 'power2.out',
+            onUpdate: function () { b.textContent = Math.round(o.v); },
+            onComplete: function () { b.textContent = target; } });
+        }
       });
     });
+
+    /* ---------------- sections travel in as you scroll ----------------
+       No marker, no icon between sections: each section itself lifts into place
+       as it comes up the screen and settles back as it leaves, so the page reads
+       as one continuous move. Transform only — nothing here can hide content. */
+    if (!small) {
+      secs.forEach(function (sec) {
+        gsap.fromTo(sec, { y: 46 }, {
+          y: 0, ease: 'none',
+          scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 58%', scrub: .55 }
+        });
+        gsap.to(sec, {
+          y: -34, ease: 'none',
+          scrollTrigger: { trigger: sec, start: 'bottom 42%', end: 'bottom top', scrub: .55 }
+        });
+      });
+    }
 
     /* ---------------- #about: the entrance plays again every time it returns ----------------
        Driven by visibility, not by a scroll trigger: the moment the section is
@@ -194,7 +204,10 @@
       var aLabel = aboutSec.querySelector('.sec-head__label');
       var aWords = splitHead(aboutSec.querySelector('.sec-head h2'));
       var aReveals = gsap.utils.toArray('#about [data-reveal]');
-      var aStats = gsap.utils.toArray('#about .stat');
+      var aStatNums = gsap.utils.toArray('#about .stat b');
+      var aStatTargets = aStatNums.map(function (b) {
+        return parseInt((b.textContent || '').replace(/[^\d]/g, ''), 10) || 0;
+      });
 
       var aTl = gsap.timeline({
         paused: true, defaults: { ease: EASE },
@@ -203,26 +216,44 @@
       if (aNum) aTl.from(aNum, { y: 10, opacity: 0, duration: .5 }, 0);
       if (aLabel) aTl.from(aLabel, { y: 12, opacity: 0, duration: .55 }, .07);
       if (aWords && aWords.length) aTl.from(aWords, { yPercent: 55, opacity: 0, duration: small ? .55 : .8, stagger: small ? .02 : .04 }, .14);
-      if (aStats.length) aTl.from(aStats, { y: small ? 16 : 26, opacity: 0, duration: .7, stagger: .08 }, .3);
+
+      /* the numbers roll up one after another, the way they used to */
+      function statRun() {
+        aStatNums.forEach(function (b, i) {
+          var t = aStatTargets[i];
+          if (!t) return;
+          var o = { v: 0 };
+          gsap.to(o, { v: t, duration: small ? 1.1 : 1.5, ease: 'power2.out', delay: i * .22,
+            onUpdate: function () { b.textContent = Math.round(o.v); },
+            onComplete: function () { b.textContent = t; } });
+        });
+      }
+      function statReset() {
+        aStatNums.forEach(function (b) { b.textContent = '0'; });
+      }
+      statReset();   /* start from zero, so the first pass counts up instead of blinking */
 
       var aboutPlays = 0;
       function aboutReset() {
         aTl.pause(0);
         aReveals.forEach(function (el) { el.classList.remove('in'); });
+        statReset();
       }
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (es) {
-          var e = es[0];
-          if (e.isIntersecting && e.intersectionRatio >= .15) {
-            aboutPlays++;
-            if (aboutPlays === 1) { aTl.play(0); } else { aTl.restart(true); }
-          } else if (!e.isIntersecting) {
-            aboutReset();
-          }
-        }, { threshold: [0, .15, .35] }).observe(aboutSec);
-      } else {
-        aTl.play(0);
+      function aboutRun() {
+        aboutPlays++;
+        aTl.restart(true);
+        statRun();
       }
+      /* driven by the same ScrollTrigger machinery as the rest of the page: it
+         fires on the first pass (and on load if the section is already in view),
+         and resets once the section is out of sight so the next pass replays. */
+      ScrollTrigger.create({
+        trigger: aboutSec, start: 'top 88%', end: 'bottom 8%',
+        onEnter: aboutRun,
+        onEnterBack: aboutRun,
+        onLeave: aboutReset,
+        onLeaveBack: aboutReset
+      });
       window.__aboutPlays = function () { return aboutPlays; };
     }
 
