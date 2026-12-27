@@ -191,7 +191,9 @@
         gsap.from(b, { opacity: 0, y: small ? 16 : 26, duration: small ? .6 : .85, ease: EASE, stagger: .06, overwrite: true, immediateRender: false });
       }
     });
-    ScrollTrigger.batch('.pack, .principle, .step, .stat, .hall, .plate', {
+    /* .pack and .hall are NOT in this batch: staggerIn() below already owns them,
+       and two entrances on one element left the VIP card frozen at ~0.28 opacity. */
+    ScrollTrigger.batch('.principle, .step, .stat, .plate', {
       start: 'top 94%', once: true,
       onEnter: function (b) {
         b = b.filter(function (el) { return !el.closest('#about'); });
@@ -269,11 +271,17 @@
         y: opts.y || 34, opacity: 0, duration: opts.dur || .62,
         stagger: opts.stagger || .08, immediateRender: false
       }, 0);
+      /* hard settle: whatever happens to the tween (an overwrite, a refresh, a
+         pause), the block is back on its CSS value ~1.6s after the entrance
+         starts. This is what stops a card freezing at opacity .28 for good. */
+      function settle() { gsap.set(els, { clearProps: 'opacity,transform' }); }
+      tl.eventCallback('onComplete', settle);
+      var settleT = null;
       var host = opts.host ? document.querySelector(opts.host) : els[0];
       ScrollTrigger.create({
         trigger: host, start: opts.start || 'top 86%', end: 'bottom 20%',
-        onEnter: function () { tl.restart(); },
-        onEnterBack: function () { tl.restart(); }
+        onEnter: function () { tl.restart(); clearTimeout(settleT); settleT = setTimeout(settle, 1600); },
+        onEnterBack: function () { tl.restart(); clearTimeout(settleT); settleT = setTimeout(settle, 1600); }
       });
       guards.push(tl);
       return tl;
@@ -470,7 +478,7 @@
     /* ---------------- safety net ---------------- */
     function safety() {
       gsap.utils.toArray('[data-reveal],.tile,.film,.pack,.principle,.step,.stat,.hall,.plate,.sec-head__num,.sec-head__label,.sec-head h2,.sec-note,.statement__lead').forEach(function (el) {
-        if (parseFloat(getComputedStyle(el).opacity) > .05) return;
+        if (parseFloat(getComputedStyle(el).opacity) > .9) return;
         var r = el.getBoundingClientRect();
         if (r.top > window.innerHeight * .55 || r.bottom < 0) return;
         gsap.set(el, { clearProps: 'opacity,transform' });
