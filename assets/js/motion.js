@@ -74,8 +74,12 @@
         y: small ? -18 : -40, opacity: .0, ease: 'none',
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 30%', scrub: true }
       });
-      /* the framed card recedes a touch as it leaves */
-      gsap.to('.hero-card', {
+      /* the framed card recedes a touch as it leaves.
+         Fade the stage wrapper, never the cards themselves: a scrub tween writes
+         inline opacity per card (1 on the visible one, 0 on the rest) and that
+         inline value outranks the .is-active class, so every later slide stayed
+         blank. The stage has no class-driven opacity, so it is safe to tween. */
+      gsap.to('.hero__stage', {
         opacity: .25, ease: 'none',
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
       });
