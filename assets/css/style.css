@@ -1976,3 +1976,29 @@ body.is-albv{overflow:hidden}
 /* aperture ring in light mode: neutral, but visible enough to read the motion */
 html[data-theme="light"] .iris__ring{border-color:rgba(23,20,18,.30)!important;box-shadow:0 0 46px rgba(23,20,18,.12)!important}
 html[data-theme="light"] .iris__ring::before{opacity:.35!important}
+
+/* ===== no blur anywhere: photos and type stay sharp ===== */
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* surfaces that leaned on the glass blur get a solid enough body instead */
+.nav.is-stuck{background:rgba(var(--scrim),.95)!important}
+html[data-theme="light"] .nav{background:rgba(var(--scrim),.97)!important}
+body.nav-open .nav,.nav__links{background:rgba(var(--scrim),.99)!important}
+.lightbox{background:rgba(4,4,6,.99)!important}
+.albv{background:rgba(5,5,7,.99)!important}
+html[data-theme="light"] .albv{background:rgba(247,246,243,.995)!important}
+html[data-theme="light"] .albv__bar{background:linear-gradient(180deg,rgba(247,246,243,.99) 30%,rgba(247,246,243,.92) 72%,transparent)!important}
+.btn--ghost{background:rgba(255,255,255,.06)!important}
+.cursor{background:rgba(var(--scrim),.62)!important}
+.plate__cap{background:rgba(12,11,10,.72)!important}
+html[data-theme="light"] .plate__cap{background:rgba(255,255,255,.86)!important}
+html[data-theme="light"] .plate{background:linear-gradient(158deg,rgba(255,255,255,.98),rgba(255,255,255,.9) 50%,rgba(255,255,255,.97))!important}
+html[data-theme="light"] .stat{background:rgba(255,255,255,.94)!important}
+.plate,.stat,.packs--g .pack,.packs--g ~ .hall,.booking__cta,.foot__socials a,.chip{isolation:isolate}
+/* decorative glow layers: keep the gradient, drop the blur */
+.hero__figshadow,.hero__figure::after,.packs::before,html[data-theme="light"] .packs::before,
+html[data-theme="light"] .hero__text::before{filter:none!important}
+/* brand / nav idle states: fade and slide, no blur */
+html.brand-idle .brand,html.nav-idle .nav{filter:none!important}
+@keyframes brandIn{0%{opacity:.15;transform:translateY(5px) scale(.9)}55%{opacity:1}100%{opacity:1;transform:none}}
+html[data-theme="dark"] .packs--g .pack,
+html[data-theme="dark"] .packs--g .pack--top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

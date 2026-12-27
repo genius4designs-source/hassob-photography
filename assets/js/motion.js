@@ -266,23 +266,13 @@
     return d;
   }
 
-  /* dev/static frames: ?iris=0..1 and ?blur=0..1&blursec=<id> */
+  /* dev/static frame: ?iris=0..1 */
   var ip = (qs.match(/iris=([\d.]+)/) || [])[1];
-  var bp = (qs.match(/blur=([\d.]+)/) || [])[1];
   if (ip !== undefined) {
     var el = makeIris();
     if (el) el.style.setProperty('--r', (parseFloat(ip) * maxR()) + 'px');
+    return;
   }
-  if (bp !== undefined) {
-    var bs = document.getElementById((qs.match(/blursec=([a-z-]+)/) || [])[1] || 'packages');
-    if (bs) {
-      var p = parseFloat(bp);
-      bs.style.filter = 'blur(' + (p * 11).toFixed(2) + 'px)';
-      bs.style.opacity = String(1 - p * 0.55);
-      bs.style.transform = 'scale(' + (1 - p * 0.012).toFixed(4) + ')';
-    }
-  }
-  if (ip !== undefined || bp !== undefined) return;
   if (reduce || qs.indexOf('still') > -1 || qs.indexOf('nomotion') > -1) return;
   if (!window.gsap || !window.ScrollTrigger) return;
 
