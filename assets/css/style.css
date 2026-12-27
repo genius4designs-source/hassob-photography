@@ -2225,3 +2225,8 @@ html[data-theme="light"] .packs--g .pack--top{
   border-color:rgba(79,59,174,.45)!important;
   box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(79,59,174,.14),0 26px 60px -32px rgba(79,59,174,.45)!important}
 html[data-theme="light"] .packs--g .pack__badge{background:linear-gradient(180deg,#6C55D8,#4F3BAE)!important;color:#fff!important}
+
+/* no WhatsApp mark on any button: text only, centred */
+.btn--solid::after,.btn--wa::after,.nav__cta::after,.nav__links-cta::after,
+.foot__wa::after,.btn--wa::before{content:none!important;display:none!important}
+.btn--wa,.btn--solid{justify-content:center;gap:0}

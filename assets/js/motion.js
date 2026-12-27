@@ -149,7 +149,7 @@
         gsap.from(b, { opacity: 0, y: small ? 16 : 26, duration: small ? .6 : .85, ease: EASE, stagger: .06, overwrite: true, immediateRender: false });
       }
     });
-    ScrollTrigger.batch('.film, .pack, .principle, .step, .stat, .hall, .plate', {
+    ScrollTrigger.batch('.pack, .principle, .step, .stat, .hall, .plate', {
       start: 'top 94%', once: true,
       onEnter: function (b) {
         b = b.filter(function (el) { return !el.closest('#about'); });
@@ -177,6 +177,27 @@
       });
     });
 
+    /* ---------------- films open like the work section ----------------
+       The cards do what the album tiles do: they come up out of the page, open
+       from a squeeze, and the picture inside keeps drifting, so the films
+       section reads exactly like the work section as it arrives. Replays in
+       both directions. */
+    var filmsGrid = document.querySelector('.films-grid');
+    if (filmsGrid) {
+      var films = gsap.utils.toArray('.films-grid .film');
+      var ftl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+      ftl.from(films, {
+        y: small ? 64 : 92, scale: small ? .9 : .88, opacity: 0,
+        duration: small ? .7 : .9, stagger: small ? .07 : .09, immediateRender: false
+      }, 0);
+      ScrollTrigger.create({
+        trigger: filmsGrid, start: 'top 88%', end: 'bottom 12%',
+        onEnter: function () { ftl.restart(); },
+        onEnterBack: function () { ftl.restart(); }
+      });
+      guards.push(ftl);
+    }
+
     /* ---------------- camera move on the pictures, in every section ----------------
        Each frame drifts and zooms a little as its section crosses the screen, the
        same way the story card does: it moves down the page and back up again,
@@ -191,22 +212,41 @@
       });
     });
 
-    /* ---------------- sections travel in as you scroll ----------------
-       No marker, no icon between sections: each section itself lifts into place
-       as it comes up the screen and settles back as it leaves, so the page reads
-       as one continuous move. Transform only — nothing here can hide content. */
-    if (!small) {
-      secs.forEach(function (sec) {
-        gsap.fromTo(sec, { y: 46 }, {
-          y: 0, ease: 'none',
-          scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 58%', scrub: .55 }
+    /* ---------------- the page hands you from one section to the next ----------------
+       No icon and nothing drawn between sections: the section's own content makes
+       the move. As a section comes up the screen its whole body of content travels
+       up into place from below, opening from a slight squeeze, and its blocks land
+       one behind the other; as it leaves the top the same content keeps drifting
+       and settles back. Everything is tied to scroll position, so on the way back
+       up the identical move plays in reverse. Runs on phones too - the old version
+       was desktop only, which is why nothing was felt at 390. Transform and clip
+       only: no blur, no horizontal growth, and no gap because the section's own
+       background never moves. */
+    secs.forEach(function (sec) {
+      var wrap = sec.querySelector(':scope > .wrap') || sec;
+      if (wrap === sec && !sec.firstElementChild) return;
+      var blocks = Array.prototype.slice.call(wrap.children);
+
+      gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: .55 } })
+        .fromTo(wrap,
+          { y: small ? 78 : 120, scale: small ? .965 : .955, clipPath: 'inset(4% 0 4% 0)' },
+          { y: 0, scale: 1, clipPath: 'inset(0% 0 0% 0)', ease: 'power1.out', duration: 1.15 })
+        .to(wrap, { y: small ? -58 : -96, scale: small ? .972 : .962, ease: 'power1.in', duration: 1 });
+
+      if (blocks.length > 1 && sec.id !== 'about') {
+        var enter = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+        enter.from(blocks, {
+          y: small ? 46 : 64, opacity: 0, duration: small ? .62 : .78,
+          stagger: small ? .075 : .1, immediateRender: false
+        }, 0);
+        ScrollTrigger.create({
+          trigger: sec, start: 'top 82%', end: 'bottom 18%',
+          onEnter: function () { enter.restart(); },
+          onEnterBack: function () { enter.restart(); }
         });
-        gsap.to(sec, {
-          y: -34, ease: 'none',
-          scrollTrigger: { trigger: sec, start: 'bottom 42%', end: 'bottom top', scrub: .55 }
-        });
-      });
-    }
+        guards.push(enter);
+      }
+    });
 
     /* ---------------- #about: the entrance plays again every time it returns ----------------
        Driven by visibility, not by a scroll trigger: the moment the section is
