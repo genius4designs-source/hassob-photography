@@ -1,127 +1,140 @@
-/* hero card carousel: native horizontal scroller (scroll-snap) + auto-advance + drag/swipe */
+/* hero card: endless slideshow through every project photo.
+   Two stacked layers crossfade, so the loop never ends, never jumps and never
+   blanks: the layer that is about to leave is repainted with a photo further
+   down the queue while it is invisible. */
 (function () {
   var stage = document.getElementById('hero-stage');
   var track = document.getElementById('hero-track');
   if (!stage || !track) return;
-  var cards = [].slice.call(track.querySelectorAll('.hero-card'));
-  if (!cards.length) return;
-  var dots = [].slice.call(document.querySelectorAll('.hero__dot'));
-  var counter = document.querySelector('.hero__count i');
+
+  var DATA = {};
+  try { DATA = JSON.parse(document.getElementById('lb-data').textContent); } catch (e) {}
+  /* weddings and couples only: the print flat-lays stay in the albums section */
+  var ORDER = ['s01', 's02', 's03', 's04', 's05', 's07', 's08', 'n03', 'n04', 'n07', 'n08', 'n09', 'n15'];
+  var pool = [];
+  ORDER.forEach(function (g) {
+    (DATA[g] || []).forEach(function (it) {
+      if (it && it.full) pool.push({ src: it.full, alt: it.alt || '' });
+    });
+  });
+  if (!pool.length) return;
+
+  var N = pool.length;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var still = location.search.indexOf('still') > -1;
-  var DUR = 4600;
-  var i = 0, timer = null, paused = false, drag = null, resumeT = null, ticking = false, snapT = null, touched = false;
+  var fast = location.search.indexOf('fast') > -1;
+  var DUR = fast ? 1200 : 4600;
 
-  function behavior(animate) { return (animate && !reduce) ? 'smooth' : 'auto'; }
+  var cards = [].slice.call(track.querySelectorAll('.hero-card'));
+  if (cards.length < 2) return;
+  var counter = document.querySelector('.hero__count i');
+  var total = document.querySelector('.hero__count-total');
 
-  function setActive(k) {
-    if (k === i) return;
-    i = k;
+  /* a random project photo on every visit, never the same one twice in a row */
+  var last = -1;
+  try { last = parseInt(localStorage.getItem('hh-hero-last'), 10); } catch (e) {}
+  var pos = Math.floor(Math.random() * N);
+  if (N > 1 && pos === last) pos = (pos + 1 + Math.floor(Math.random() * (N - 1))) % N;
+  try { localStorage.setItem('hh-hero-last', String(pos)); } catch (e) {}
+
+  var front = 0;                 /* which layer is on screen */
+  var timer = null, busy = false, paused = false, dragging = null;
+
+  function photo(k) { return pool[((k % N) + N) % N]; }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function paint() {
+    if (counter) counter.textContent = pad(((pos % N) + N) % N + 1);
+    if (total) total.textContent = pad(N);
+  }
+
+  function load(card, k) {
+    var p = photo(k), img = card.querySelector('.hero-card__img');
+    if (!img) return;
+    img.alt = p.alt;
+    img.src = p.src;
+    var pre = new Image();
+    pre.src = p.src;
+  }
+
+  function show(i) {
     cards.forEach(function (c, n) {
-      c.classList.toggle('is-active', n === k);
-      c.setAttribute('aria-current', n === k ? 'true' : 'false');
+      c.classList.toggle('is-active', n === i);
+      c.setAttribute('aria-current', n === i ? 'true' : 'false');
     });
-    dots.forEach(function (d, n) {
-      d.classList.toggle('is-on', n === k);
-      d.setAttribute('aria-selected', n === k ? 'true' : 'false');
-    });
-    if (counter) counter.textContent = ('0' + (k + 1)).slice(-2);
   }
 
-  function go(k, animate) {
-    k = ((k % cards.length) + cards.length) % cards.length;
-    setActive(k);
-    var c = cards[k];
-    /* centre the card using a measured pixel delta: scrollLeft runs 0..-max in RTL,
-       so an offsetLeft-derived target gets clamped to 0 and the scroller never moves. */
-    var sr = stage.getBoundingClientRect(), cr = c.getBoundingClientRect();
-    var delta = (cr.left + cr.width / 2) - (sr.left + sr.width / 2);
-    if (Math.abs(delta) < 1) return;
-    stage.scrollTo({ left: stage.scrollLeft + delta, behavior: behavior(animate) });
-    /* safety net: if the smooth scroll was interrupted or clamped, put the active card in view */
-    clearTimeout(snapT);
-    snapT = setTimeout(function () {
-      var s2 = stage.getBoundingClientRect(), c2 = cards[i].getBoundingClientRect();
-      var off = (c2.left + c2.width / 2) - (s2.left + s2.width / 2);
-      if (Math.abs(off) > s2.width * 0.5) stage.scrollTo({ left: stage.scrollLeft + off, behavior: 'auto' });
-    }, 900);
+  function step(dir) {
+    if (busy) return;
+    busy = true;
+    pos += dir;
+    var back = cards[1 - front];
+    load(back, pos);                 /* the incoming photo is fetched before the fade */
+    show(1 - front);
+    paint();
+    var from = front;
+    front = 1 - front;
+    setTimeout(function () {
+      load(cards[from], pos + dir);  /* the hidden layer queues the following photo */
+      busy = false;
+    }, reduce ? 0 : 950);
   }
 
-  function nearest() {
-    var sr = stage.getBoundingClientRect(), sc = sr.left + sr.width / 2, best = i, bd = 1e9;
-    cards.forEach(function (c, k) {
-      var r = c.getBoundingClientRect(), d = Math.abs((r.left + r.width / 2) - sc);
-      if (d < bd) { bd = d; best = k; }
-    });
-    return best;
+  function play() {
+    stop();
+    if (paused || reduce || still || dragging) return;
+    timer = setInterval(function () { step(1); }, DUR);
   }
-
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () { ticking = false; setActive(nearest()); });
-  }
-
-  function play() { stop(); if (!paused && !reduce && !still) timer = setInterval(function () { go(i + 1, true); }, DUR); }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
-  function pauseFor(ms) {
-    paused = true; stop(); clearTimeout(resumeT);
-    resumeT = setTimeout(function () { paused = false; play(); }, ms);
+
+  /* first paint: keep the preloaded photo until the random one is ready */
+  var boot = track.querySelector('.hero-card__boot');
+  function dropBoot() {
+    if (!boot) return;
+    var b = boot; boot = null;
+    b.classList.add('is-out');
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 600);
   }
 
-  dots.forEach(function (d, k) { d.addEventListener('click', function () { touched = true; go(k, true); pauseFor(6000); }); });
-  cards.forEach(function (c, k) {
-    c.addEventListener('click', function () {
-      if (drag && drag.moved) return;
-      touched = true;
-      if (k !== i) { go(k, true); pauseFor(6000); }
-    });
-  });
+  load(cards[0], pos);
+  load(cards[1], pos + 1);
+  show(0);
+  paint();
+  var first = cards[0].querySelector('.hero-card__img');
+  if (first && first.complete && first.naturalWidth) dropBoot();
+  else if (first) {
+    first.addEventListener('load', dropBoot, { once: true });
+    first.addEventListener('error', dropBoot, { once: true });
+  }
 
-  stage.addEventListener('scroll', onScroll, { passive: true });
-
+  /* swipe or drag one photo */
   stage.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    touched = true;
-    drag = { x: e.clientX, start: stage.scrollLeft, moved: false };
+    dragging = { x: e.clientX, moved: false };
     stop();
-    stage.style.scrollSnapType = 'none';
   });
   window.addEventListener('pointermove', function (e) {
-    if (!drag) return;
-    var dx = e.clientX - drag.x;
-    if (Math.abs(dx) > 5) drag.moved = true;
-    stage.scrollLeft = drag.start - dx;
-    if (drag.moved) e.preventDefault();
-  }, { passive: false });
-  function endDrag() {
-    if (!drag) return;
-    var moved = drag.moved;
-    drag = null;
-    stage.style.scrollSnapType = '';
-    if (moved) { go(nearest(), true); pauseFor(6000); }
+    if (!dragging) return;
+    if (Math.abs(e.clientX - dragging.x) > 8) dragging.moved = true;
+  });
+  function endDrag(e) {
+    if (!dragging) return;
+    var dx = (e && typeof e.clientX === 'number') ? e.clientX - dragging.x : 0;
+    var moved = dragging.moved;
+    dragging = null;
+    if (moved && Math.abs(dx) > 45) {
+      var rtl = getComputedStyle(track).direction === 'rtl';
+      step((dx < 0) ? (rtl ? -1 : 1) : (rtl ? 1 : -1));
+    }
+    play();
   }
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
 
   stage.addEventListener('mouseenter', function () { paused = true; stop(); });
-  stage.addEventListener('mouseleave', function () { if (!drag) { paused = false; play(); } });
+  stage.addEventListener('mouseleave', function () { paused = false; play(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else play(); });
 
-  var resizeT = null;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeT);
-    resizeT = setTimeout(function () { go(i, false); }, 180);
-  });
-
-  var startIdx = 0;
-  i = startIdx;
-  cards.forEach(function (c, n) { c.classList.toggle('is-active', n === startIdx); c.setAttribute('aria-current', n === startIdx ? 'true' : 'false'); });
-  dots.forEach(function (d, n) { d.classList.toggle('is-on', n === startIdx); d.setAttribute('aria-selected', n === startIdx ? 'true' : 'false'); });
-  if (counter) counter.textContent = ('0' + (startIdx + 1)).slice(-2);
-  function jump() { if (!touched) go(startIdx, false); }
-  jump();
-  window.addEventListener('load', function () { jump(); play(); });
-  setTimeout(jump, 300);
-  setTimeout(jump, 1200);
+  window.addEventListener('load', play);
+  play();
 })();
