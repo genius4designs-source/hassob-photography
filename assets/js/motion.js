@@ -300,29 +300,40 @@
       });
     });
 
-    /* 2. aperture opening into the work section */
+    /* 2. camera aperture into #work: slow, scroll-linked, replays on every pass.
+          - opens with the scroll as the section rises from the bottom
+          - never closes while the section is on screen (no black band on scroll-up)
+          - resets only once the section is fully below the fold again */
     var iris = makeIris();
     if (iris) {
       var R = maxR();
-      var st = gsap.timeline({
-        scrollTrigger: {
-          trigger: work, start: 'top 88%', end: 'top 22%', scrub: small ? 0.7 : 1.1,
-          onEnter: function () { iris.style.willChange = 'mask-image'; },
-          onLeave: function () { iris.style.willChange = 'auto'; }
+      var latched = 0, shown = false, ticking = false;
+      /* no eager 0px: the CSS default (4000px) keeps the section visible until
+         paintIris() has measured where the section actually is */
+      function easeAperture(p) { return p * p * (3 - 2 * p); }   /* slow in, slow out */
+      function paintIris() {
+        ticking = false;
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        var t = work.getBoundingClientRect().top;
+        if (t >= vh) {
+          /* section is entirely below the fold: rewind for the next pass */
+          latched = 0;
+          iris.style.setProperty('--r', '0px');
+          if (shown) { iris.style.visibility = 'hidden'; shown = false; }
+          return;
         }
-      });
-      st.fromTo(iris, { '--r': '0px' }, { '--r': R + 'px', ease: 'power2.inOut', duration: 1, immediateRender: false });
-      /* one-way: once the aperture has opened, keep it open (no black band on scroll-up) */
-      st.eventCallback('onComplete', function () {
-        try { st.scrollTrigger.kill(); } catch (e) {}
-        iris.style.setProperty('--r', R + 'px');
-      });
-      /* nothing should stay hidden if triggers misfire */
-      setTimeout(function () {
-        if (iris && getComputedStyle(iris).getPropertyValue('--r').indexOf('0px') === 0) {
-          iris.style.setProperty('--r', R + 'px');
-        }
-      }, 3000);
+        if (!shown) { iris.style.visibility = 'visible'; shown = true; }
+        /* the opening spans ~1.9 screens of scrolling: slow enough to watch it move */
+        var span = vh * 1.9;
+        var p = (vh - t) / Math.max(1, span);
+        if (p < 0) p = 0; else if (p > 1) p = 1;
+        if (p > latched) latched = p;
+        iris.style.setProperty('--r', (easeAperture(latched) * R).toFixed(1) + 'px');
+      }
+      function onIrisScroll() { if (!ticking) { ticking = true; requestAnimationFrame(paintIris); } }
+      window.addEventListener('scroll', onIrisScroll, { passive: true });
+      window.addEventListener('resize', function () { R = maxR(); onIrisScroll(); });
+      paintIris();
     }
   }
 

@@ -1972,3 +1972,7 @@ body.is-albv{overflow:hidden}
 .hero-card__boot{z-index:2;transition:opacity .55s var(--ease)}
 .hero-card__boot.is-out{opacity:0}
 .hero-card::after{display:none}
+
+/* aperture ring in light mode: neutral, but visible enough to read the motion */
+html[data-theme="light"] .iris__ring{border-color:rgba(23,20,18,.30)!important;box-shadow:0 0 46px rgba(23,20,18,.12)!important}
+html[data-theme="light"] .iris__ring::before{opacity:.35!important}
