@@ -2322,3 +2322,33 @@ html[data-theme="light"] .soc[data-wa]::before{background-color:#0F8A3E}
   .foot__links a{grid-column:span 2;text-align:center;padding:9px 6px}
   .foot__links a:nth-last-child(2),.foot__links a:last-child{grid-column:span 3}
 }
+
+/* ===== desktop: booking + footer stop wasting space =====
+   The phone layout is untouched; everything here starts at 881px.
+   Booking: the picture was a 146px sliver floating in a wide column with a
+   tall empty band above it, and the block carried a long empty band under the
+   card. The picture now fills its column top to bottom and the bands are gone.
+   Footer: it read as two halves with a hole between them - brand and button on
+   one side, socials pinned to the other, links on their own line. It is one
+   grid now: brand, links, socials, then the bottom line across. */
+@media(min-width:881px){
+  .booking{padding-block:clamp(44px,5.4vh,70px)}
+  .booking__grid{grid-template-columns:minmax(0,1fr) clamp(210px,23vw,310px);
+    gap:clamp(24px,3.2vw,48px);align-items:stretch}
+  .booking__fig{height:clamp(380px,50vh,540px);max-height:none;align-self:end;justify-self:stretch;
+    margin:0;display:flex;align-items:flex-end;justify-content:center}
+  .booking__fig img{max-height:100%;width:auto;height:auto}
+  .steps{margin-bottom:clamp(20px,2.8vh,32px)}
+  .booking__cta{padding-top:clamp(18px,2.4vh,26px)}
+
+  footer .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+    gap:clamp(28px,5vw,80px);align-items:start}
+  .foot__top{display:contents}
+  .foot__brand{grid-column:1;grid-row:1}
+  .foot__links{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;margin:0;align-self:center;max-width:360px}
+  .foot__links a{text-align:center}
+  .foot__socials{grid-column:3;grid-row:1;max-width:none;width:auto;align-self:center;
+    grid-template-columns:repeat(2,minmax(0,1fr));min-width:230px}
+  .foot__bottom{grid-column:1/-1;grid-row:2;margin-top:clamp(20px,3vh,36px)}
+}
