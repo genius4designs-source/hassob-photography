@@ -177,6 +177,20 @@
       });
     });
 
+    /* ---------------- camera move on the pictures, in every section ----------------
+       Each frame drifts and zooms a little as its section crosses the screen, the
+       same way the story card does: it moves down the page and back up again,
+       because it is tied to scroll position rather than played once. */
+    ['.al img', '.film img', '.storyband__media img', '.about__grid img', '.hall img', '.interlude img'].forEach(function (sel) {
+      gsap.utils.toArray(sel).forEach(function (img) {
+        var host = img.closest('.al, .film, .storyband__media, .plate, .hall, .interlude') || img.parentNode;
+        gsap.fromTo(img, { scale: 1.03, yPercent: -1.6 }, {
+          scale: 1.11, yPercent: 1.6, ease: 'none',
+          scrollTrigger: { trigger: host, start: 'top bottom', end: 'bottom top', scrub: .6 }
+        });
+      });
+    });
+
     /* ---------------- sections travel in as you scroll ----------------
        No marker, no icon between sections: each section itself lifts into place
        as it comes up the screen and settles back as it leaves, so the page reads
@@ -218,17 +232,21 @@
       if (aWords && aWords.length) aTl.from(aWords, { yPercent: 55, opacity: 0, duration: small ? .55 : .8, stagger: small ? .02 : .04 }, .14);
 
       /* the numbers roll up one after another, the way they used to */
+      var statTweens = [];
       function statRun() {
         aStatNums.forEach(function (b, i) {
           var t = aStatTargets[i];
           if (!t) return;
           var o = { v: 0 };
-          gsap.to(o, { v: t, duration: small ? 1.1 : 1.5, ease: 'power2.out', delay: i * .22,
+          statTweens.push(gsap.to(o, { v: t, duration: small ? 1.1 : 1.5, ease: 'power2.out', delay: i * .22,
             onUpdate: function () { b.textContent = Math.round(o.v); },
-            onComplete: function () { b.textContent = t; } });
+            onComplete: function () { b.textContent = t; } }));
         });
       }
       function statReset() {
+        /* kill anything still counting, or it writes the final number back over the zero */
+        statTweens.forEach(function (tw) { tw.kill(); });
+        statTweens = [];
         aStatNums.forEach(function (b) { b.textContent = '0'; });
       }
       statReset();   /* start from zero, so the first pass counts up instead of blinking */
@@ -244,16 +262,31 @@
         aTl.restart(true);
         statRun();
       }
-      /* driven by the same ScrollTrigger machinery as the rest of the page: it
-         fires on the first pass (and on load if the section is already in view),
-         and resets once the section is out of sight so the next pass replays. */
-      ScrollTrigger.create({
-        trigger: aboutSec, start: 'top 88%', end: 'bottom 8%',
-        onEnter: aboutRun,
-        onEnterBack: aboutRun,
-        onLeave: aboutReset,
-        onLeaveBack: aboutReset
-      });
+      /* Plain visibility check on every scroll instead of a trigger position:
+         the trigger was computed before the photos finished loading, so on a phone
+         the section was already "past its start" by the time it was measured and
+         the first pass never fired. This asks the only question that matters —
+         is the section on screen right now — so it works the first time, on the
+         way down and on the way back up, and on a reload with the section already
+         in view. */
+      var aboutOn = false;
+      function aboutCheck() {
+        var r = aboutSec.getBoundingClientRect();
+        var vh = window.innerHeight || 800;
+        var on = r.top < vh * .92 && r.bottom > vh * .06;
+        if (on && !aboutOn) { aboutOn = true; aboutRun(); }
+        else if (!on && aboutOn) { aboutOn = false; aboutReset(); }
+      }
+      var aboutTick = false;
+      function aboutSoon() {
+        if (aboutTick) return;
+        aboutTick = true;
+        requestAnimationFrame(function () { aboutTick = false; aboutCheck(); });
+      }
+      window.addEventListener('scroll', aboutSoon, { passive: true });
+      window.addEventListener('resize', aboutSoon);
+      window.addEventListener('load', aboutCheck);
+      aboutCheck();
       window.__aboutPlays = function () { return aboutPlays; };
     }
 
