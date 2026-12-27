@@ -2397,3 +2397,11 @@ html[data-theme="light"] .hero .eyebrow{color:rgba(23,20,18,.76)}
 /* light mode: the hero line reads as ink on paper, and clears the bar */
 html[data-theme="light"] .hero .eyebrow{color:rgba(23,20,18,.78)!important}
 html[data-theme="light"] .hero__copy{padding-top:clamp(96px,11vh,130px)!important}
+
+/* the bar logo is always there: from the first paint and while scrolling, at
+   the same small size. It never hides and never grows. */
+html.motion.nav-top .nav .brand__logo{opacity:1!important}
+
+/* inner pages (story, work): the same small logo in the top bar */
+@media(max-width:880px){.pgtop__brand img{height:30px!important;width:auto!important}}
+@media(min-width:881px){.pgtop__brand img{height:40px!important;width:auto!important}}
