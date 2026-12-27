@@ -260,3 +260,86 @@
   if (document.readyState === 'complete') setTimeout(init, 0);
   else setTimeout(init, 0);
 })();
+
+/* ================= section blur-out + camera aperture into #work ================= */
+(function () {
+  var qs = location.search;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var work = document.getElementById('work');
+  var small = window.matchMedia('(max-width: 880px)').matches;
+
+  function maxR() { return Math.hypot(window.innerWidth, window.innerHeight) * 1.15; }
+
+  function makeIris() {
+    if (!work || work.querySelector('.iris')) return work && work.querySelector('.iris');
+    var d = document.createElement('div');
+    d.className = 'iris';
+    d.innerHTML = '<span class="iris__ring"></span>';
+    work.appendChild(d);
+    return d;
+  }
+
+  /* dev/static frames: ?iris=0..1 and ?blur=0..1&blursec=<id> */
+  var ip = (qs.match(/iris=([\d.]+)/) || [])[1];
+  var bp = (qs.match(/blur=([\d.]+)/) || [])[1];
+  if (ip !== undefined) {
+    var el = makeIris();
+    if (el) el.style.setProperty('--r', (parseFloat(ip) * maxR()) + 'px');
+  }
+  if (bp !== undefined) {
+    var bs = document.getElementById((qs.match(/blursec=([a-z-]+)/) || [])[1] || 'packages');
+    if (bs) {
+      var p = parseFloat(bp);
+      bs.style.filter = 'blur(' + (p * 11).toFixed(2) + 'px)';
+      bs.style.opacity = String(1 - p * 0.55);
+      bs.style.transform = 'scale(' + (1 - p * 0.012).toFixed(4) + ')';
+    }
+  }
+  if (ip !== undefined || bp !== undefined) return;
+  if (reduce || qs.indexOf('still') > -1 || qs.indexOf('nomotion') > -1) return;
+  if (!window.gsap || !window.ScrollTrigger) return;
+
+  var gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
+
+  function init() {
+    /* 1. each section blurs away as it leaves, next one rises clean behind it */
+    var secs = document.querySelectorAll('.sec');
+    Array.prototype.forEach.call(secs, function (s) {
+      gsap.fromTo(s, { filter: 'blur(0px)', opacity: 1, scale: 1 }, {
+        filter: 'blur(' + (small ? 6 : 11) + 'px)', opacity: small ? 0.5 : 0.38, scale: 0.994,
+        ease: 'none',
+        scrollTrigger: { trigger: s, start: 'bottom 92%', end: 'bottom 18%', scrub: small ? 0.6 : 1 }
+      });
+      /* it starts clean again the moment it comes back into view */
+      gsap.set(s, { clearProps: 'filter' });
+    });
+
+    /* 2. aperture opening into the work section */
+    var iris = makeIris();
+    if (iris) {
+      var R = maxR();
+      var st = gsap.timeline({
+        scrollTrigger: {
+          trigger: work, start: 'top 88%', end: 'top 22%', scrub: small ? 0.7 : 1.1,
+          onEnter: function () { iris.style.willChange = 'mask-image'; },
+          onLeave: function () { iris.style.willChange = 'auto'; }
+        }
+      });
+      st.fromTo(iris, { '--r': '0px' }, { '--r': R + 'px', ease: 'power2.inOut', duration: 1 });
+      /* one-way: once the aperture has opened, keep it open (no black band on scroll-up) */
+      st.eventCallback('onComplete', function () {
+        try { st.scrollTrigger.kill(); } catch (e) {}
+        iris.style.setProperty('--r', R + 'px');
+      });
+      /* nothing should stay hidden if triggers misfire */
+      setTimeout(function () {
+        if (iris && getComputedStyle(iris).getPropertyValue('--r').indexOf('0px') === 0) {
+          iris.style.setProperty('--r', R + 'px');
+        }
+      }, 6000);
+    }
+  }
+
+  if (document.readyState === 'complete') setTimeout(init, 60);
+  else window.addEventListener('load', function () { setTimeout(init, 60); });
+})();

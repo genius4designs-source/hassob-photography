@@ -37,10 +37,21 @@
     store('hh-lang', lang);
     if (window.__reSplit) window.__reSplit();
   }
+  function syncHeroImages(t) {
+    var imgs = document.querySelectorAll('[data-light-src]');
+    Array.prototype.forEach.call(imgs, function (im) {
+      if (!im.getAttribute('data-dark-src')) im.setAttribute('data-dark-src', im.getAttribute('src'));
+      var next = (t === 'light') ? im.getAttribute('data-light-src') : im.getAttribute('data-dark-src');
+      if (next && im.getAttribute('src') !== next) im.setAttribute('src', next);
+    });
+  }
   function applyTheme(t) {
-    root.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    var mode = (t === 'light' || t === 'gold') ? t : 'dark';
+    root.setAttribute('data-theme', mode);
+    syncHeroImages(mode);
     store('hh-theme', t);
   }
+  syncHeroImages(root.getAttribute('data-theme') || 'dark');
 
   var savedLang = read('hh-lang');
   var savedTheme = read('hh-theme');
@@ -302,6 +313,18 @@
     });
   }
   if (qs.indexOf('nosc') > -1) document.documentElement.classList.add('nosc');
+  var pk=(qs.match(/packs=([abg])/)||[])[1];
+  if (pk) { var pe=document.querySelector('.packs'); if (pe) pe.classList.add('packs--'+pk); }
+  if (qs.indexOf('eager=1') > -1) {
+    [].forEach.call(document.images, function (i) {
+      i.loading = 'eager'; i.removeAttribute('loading');
+      var s0 = i.getAttribute('src'); if (s0) { i.src = s0; }
+    });
+    setTimeout(function () {
+      [].forEach.call(document.images, function (i) { if (i.decode) i.decode().catch(function(){}); });
+      document.documentElement.classList.add('imgs-ready');
+    }, 400);
+  }
   if (qs.indexOf('dbg') > -1) {
     setTimeout(function(){
       var f=document.querySelector('.hero__figure'), i=f&&f.querySelector('img'), h=document.querySelector('.hero');
@@ -319,6 +342,7 @@
     document.documentElement.style.marginTop = (-parseInt(off,10)) + 'px';
   }
   if (qs.indexOf('theme=light') > -1) applyTheme('light');
+  if (qs.indexOf('theme=gold') > -1) applyTheme('gold');
   if (qs.indexOf('lang=en') > -1) applyLang('en');
   var mm = qs.match(/[?&]y=(\d+)/);
   if (mm) { var yy = parseInt(mm[1], 10); setTimeout(function () { window.scrollTo(0, yy); }, 900); setTimeout(function () { window.scrollTo(0, yy); }, 2200); }
