@@ -2381,3 +2381,19 @@ html.motion.nav-top .nav .brand__logo{opacity:0}
 }
 html.motion.nav-top .nav .brand__logo{opacity:0!important}
 @media(max-width:880px){.hero__copy{padding-top:clamp(84px,10vh,110px)}}
+
+/* light mode: the hero line was sliding up under the bar (the light bar is
+   taller and the page background is the same colour as the text, so it read as
+   cut off), and the eyebrow was too pale to read on paper. Light only - the
+   dark layout is untouched. */
+html[data-theme="light"] .hero__copy{padding-top:clamp(104px,12vh,140px)}
+html[data-theme="light"] .hero .eyebrow{color:rgba(23,20,18,.76)}
+
+/* the bar's logo stays a logo: small, inside the bar, never covering the page
+   under it - at the top and after scrolling, phone and desktop */
+.nav .brand__logo{height:32px!important;width:auto!important;max-height:32px!important}
+@media(min-width:881px){.nav .brand__logo{height:40px!important;max-height:40px!important}}
+@media(max-width:880px){.nav{padding-block:9px!important}.nav .brand__logo{height:30px!important;max-height:30px!important}}
+/* light mode: the hero line reads as ink on paper, and clears the bar */
+html[data-theme="light"] .hero .eyebrow{color:rgba(23,20,18,.78)!important}
+html[data-theme="light"] .hero__copy{padding-top:clamp(96px,11vh,130px)!important}

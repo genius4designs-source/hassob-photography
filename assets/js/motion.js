@@ -556,11 +556,11 @@
           Only #work had one, which is exactly why the work section opened and
           the films section just sat there. */
     /* the aperture is only on the sections Mohammed asked for: statement, work,
-       films, about, faq. Hero, the big picture band, packages, the testimonials
-       and the booking block open straight, with no overlay at all. */
+       films, about. Hero, the big picture band, packages, the testimonials, the
+       FAQ and the booking block open straight, with no overlay at all. */
     function wantsIris(sec) {
       if (!sec || sec.classList.contains('hero')) return false;
-      if (sec.id === 'work' || sec.id === 'films' || sec.id === 'about' || sec.id === 'faq') return true;
+      if (sec.id === 'work' || sec.id === 'films' || sec.id === 'about') return true;
       return sec.classList.contains('statement');
     }
     var rings = [];
