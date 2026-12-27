@@ -577,3 +577,28 @@
   document.addEventListener('instinct:lang', paintCounts);
   paintCounts();
 })();
+
+/* ================= language for photos + film runtimes ================= */
+(function () {
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function lang() { return document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'ar'; }
+  function digits(s, toArabic) {
+    return String(s).replace(/[0-9٠-٩]/g, function (d) {
+      var i = '٠١٢٣٤٥٦٧٨٩'.indexOf(d);
+      if (i < 0) i = '0123456789'.indexOf(d);
+      return toArabic ? AR.charAt(i) : String(i);
+    });
+  }
+  function paint() {
+    var en = lang() === 'en';
+    [].forEach.call(document.querySelectorAll('img[data-alt-en]'), function (im) {
+      if (!im.getAttribute('data-alt-ar')) im.setAttribute('data-alt-ar', im.getAttribute('alt') || '');
+      im.setAttribute('alt', en ? im.getAttribute('data-alt-en') : im.getAttribute('data-alt-ar'));
+    });
+    [].forEach.call(document.querySelectorAll('.film__time[data-time]'), function (el) {
+      el.textContent = digits(el.getAttribute('data-time'), !en);
+    });
+  }
+  document.addEventListener('instinct:lang', paint);
+  paint();
+})();
