@@ -1725,3 +1725,163 @@ body{overflow-x:hidden}
    main column without turning anything into a scroll container (clip does not
    create one, so the page keeps scrolling normally). */
 main{overflow-x:clip}
+
+/* ===== phones: character beside the copy, bigger card underneath ===== */
+@media(max-width:880px){
+  .hero{--figH:clamp(104px,16vh,160px);--figW:calc(var(--figH) * .408);
+        grid-template-columns:minmax(0,1fr) calc(var(--figW) + 6px);grid-template-rows:auto minmax(0,1fr) auto;
+        column-gap:clamp(4px,1.6vw,10px)}
+  .hero__copy{grid-column:1;grid-row:1}
+  .hero__figure{grid-column:2;grid-row:1;position:relative;inset:auto;bottom:auto;
+    align-self:end;justify-self:end;height:var(--figH);width:var(--figW);z-index:3;margin:0 0 8px}
+  .hero h1{font-size:clamp(34px,11.2vw,44px)}
+  .hero__figure img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+  .hero__figshadow{display:none}
+  .hero__stage{grid-column:1 / -1;grid-row:2}
+  .hero__bar{grid-column:1 / -1;grid-row:3;justify-self:center}
+  .hero__track{--ch:clamp(230px,42vh,380px);--cw:calc(var(--ch) * .86)}
+  .hero-card{height:min(var(--ch),100%)}
+}
+@media(max-width:880px) and (max-height:620px){
+  .hero{--figH:clamp(88px,22vh,130px)}
+  .hero__track{--ch:clamp(160px,32vh,240px)}
+  .hero{padding-top:clamp(86px,12vh,100px)}
+}
+
+/* ============================================================
+   LIGHT MODE = PAPER & INK. No coloured glow, no lilac rim.
+   Depth comes from one quiet grey shadow; the lilac/rose rim
+   light stays a dark-mode thing only.
+   ============================================================ */
+/* 1. every glass surface: neutral hairline + soft grey drop, zero halo */
+html[data-theme="light"] .hero-card,
+html[data-theme="light"] .hero-card.is-active,
+html[data-theme="light"] .tile,
+html[data-theme="light"] .film,
+html[data-theme="light"] .plate,
+html[data-theme="light"] .stat,
+html[data-theme="light"] .pack,
+html[data-theme="light"] .packs--g .pack,
+html[data-theme="light"] .packs--g .pack--top,
+html[data-theme="light"] .booking__cta,
+html[data-theme="light"] .foot__socials a{
+  border-color:rgba(23,20,18,.11)!important;
+  box-shadow:0 14px 34px -22px rgba(20,18,16,.20),inset 0 1px 0 #fff!important;
+}
+html[data-theme="light"] .hero-card.is-active{
+  box-shadow:0 18px 40px -22px rgba(20,18,16,.24),inset 0 1px 0 #fff!important}
+html[data-theme="light"] .tile:hover,html[data-theme="light"] .tile:focus-visible,
+html[data-theme="light"] .film:hover{
+  border-color:rgba(23,20,18,.20)!important;
+  box-shadow:0 20px 44px -24px rgba(20,18,16,.26),inset 0 1px 0 #fff!important}
+
+/* 2. buttons, pills, chips, badges: shadow only, no coloured ring */
+html[data-theme="light"] .btn--ghost,
+html[data-theme="light"] .chip,
+html[data-theme="light"] .packs--g .pack__badge{
+  box-shadow:0 8px 20px -16px rgba(20,18,16,.28),inset 0 1px 0 #fff!important}
+html[data-theme="light"] .btn--solid,html[data-theme="light"] .nav__cta,
+html[data-theme="light"] .btn--solid:hover,html[data-theme="light"] .nav__cta:hover{
+  box-shadow:0 12px 26px -16px rgba(20,18,16,.55),inset 0 1px 0 rgba(255,255,255,.22)!important}
+html[data-theme="light"] .chip.is-on{
+  box-shadow:0 10px 22px -14px rgba(20,18,16,.45),inset 0 1px 0 rgba(255,255,255,.18)!important}
+html[data-theme="light"] .packs--g .pack__badge{
+  box-shadow:0 6px 14px -10px rgba(20,18,16,.40)!important}
+
+/* 3. the aperture ring keeps its shape, loses its colour */
+html[data-theme="light"] .iris__ring{border-color:rgba(23,20,18,.16)!important;box-shadow:none!important}
+html[data-theme="light"] .iris__ring::before{opacity:.5}
+
+/* 4. no violet wash inside the glass either */
+html[data-theme="light"] .hero-card::before{
+  opacity:.30!important;
+  background:linear-gradient(118deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.45) 43%,rgba(255,255,255,.06) 52%,rgba(255,255,255,0) 62%)!important}
+html[data-theme="light"] .hero__media::after{
+  background:linear-gradient(180deg,rgba(248,247,244,.10),rgba(248,247,244,0) 40%,rgba(248,247,244,.24))!important}
+html[data-theme="light"] .plate{
+  background:linear-gradient(158deg,rgba(255,255,255,.95),rgba(255,255,255,.62) 50%,rgba(255,255,255,.88))!important}
+html[data-theme="light"] .packs::before{
+  background:radial-gradient(38% 54% at 20% 12%,rgba(255,255,255,.90),transparent 72%),
+             radial-gradient(42% 58% at 82% 88%,rgba(150,145,170,.09),transparent 74%)!important}
+html[data-theme="light"] .tile::after{
+  background:linear-gradient(118deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.50) 44%,rgba(255,255,255,.08) 53%,rgba(255,255,255,0) 63%)!important}
+html[data-theme="light"] .packs--g .pack--top .pack__ico{
+  background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(255,255,255,.72))!important;
+  box-shadow:inset 0 1px 0 #fff!important}
+
+/* 5. the character: neutral contact shadow only, no lilac rim on paper */
+html[data-theme="light"] .booking__fig img{
+  filter:drop-shadow(0 16px 22px rgba(30,26,34,.16))!important}
+html[data-theme="light"] .hero__figure{filter:drop-shadow(0 12px 20px rgba(30,26,34,.16))!important}
+html[data-theme="light"] .hero__figure::after{
+  background:radial-gradient(closest-side,rgba(20,18,16,.18),rgba(20,18,16,.07) 60%,rgba(20,18,16,0) 84%)!important}
+
+/* 6. logo sheen: a neutral glint, not a lilac sweep */
+html[data-theme="light"] .brand::after{
+  background:linear-gradient(105deg,transparent 38%,rgba(23,20,18,.16) 50%,transparent 62%)}
+/* the filter row is a layout wrapper, never a card (it kept the group shadow) */
+html[data-theme="light"] .filters{border:0!important;background:none!important;box-shadow:none!important}
+
+/* 7. light mode: no violet as a fill or an icon either — paper & ink only
+      (the VIP card tint and the violet pack icons were the last two) */
+html[data-theme="light"] .packs--g .pack--top{
+  border-color:rgba(23,20,18,.18)!important;
+  background:linear-gradient(157deg,#FFFFFF,#FBFAF8 46%,#F4F2EE)!important}
+html[data-theme="light"] .packs--g .pack__ico,
+html[data-theme="light"] .packs--g .pack--top .pack__ico{color:#171412!important}
+html[data-theme="light"] .packs--g .pack--top .pack__ico{
+  border-color:rgba(23,20,18,.14)!important;
+  background:linear-gradient(160deg,#FFFFFF,#F6F4F0)!important}
+html[data-theme="light"] .stat b{color:#171412!important}
+html[data-theme="light"] .tile:hover,html[data-theme="light"] .tile:focus-visible{border-color:rgba(23,20,18,.24)!important}
+html[data-theme="light"] .signature::before{background:linear-gradient(90deg,#171412,#9A948C)!important}
+
+/* ============================================================
+   HERO v5 (supersedes the "character beside the copy" pass):
+   the slider runs the full width of the page, edge to edge,
+   and the character is out of the hero entirely. He stays in
+   the booking section and the footer.
+   ============================================================ */
+@media(min-width:881px){
+  .hero{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto;
+    min-height:auto;row-gap:clamp(16px,2.6vh,30px);
+    padding:clamp(76px,10vh,110px) clamp(12px,2vw,28px) 0}
+  .hero__copy{grid-column:1;grid-row:1;justify-content:flex-start;padding-bottom:0}
+  .hero__text{max-width:min(100%,780px)}
+  .hero__figure,.hero__figshadow{display:none!important}
+  .hero__stage{grid-column:1 / -1;grid-row:2;height:auto;min-height:0;
+    margin-inline:calc(-1 * clamp(12px,2vw,28px))}
+  .hero__track{--ch:clamp(280px,46vh,560px);width:100%;padding-inline:0;gap:0;height:auto;align-items:stretch}
+  .hero-card{flex:0 0 100%;width:100%;height:var(--ch);border-radius:0;transform:none!important}
+  .hero-card.is-active{transform:none!important}
+  .hero__bar{grid-column:1 / -1;grid-row:3;justify-self:center;padding:0 0 clamp(10px,2vh,18px)}
+}
+@media(max-width:880px){
+  .hero{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto;
+    min-height:auto;row-gap:clamp(12px,2vh,20px);
+    padding:clamp(74px,10.5vh,92px) clamp(10px,3vw,16px) 0}
+  .hero__copy{grid-column:1;grid-row:1}
+  .hero__figure,.hero__figshadow{display:none!important}
+  .hero__stage{grid-column:1 / -1;grid-row:2;height:auto;
+    margin-inline:calc(-1 * clamp(10px,3vw,16px))}
+  .hero__track{--ch:clamp(230px,44vh,400px);width:100%;padding-inline:0;gap:0;height:auto;align-items:stretch}
+  .hero-card{flex:0 0 100%;width:100%;height:var(--ch);border-radius:0;transform:none!important}
+  .hero__bar{grid-column:1 / -1;grid-row:3;justify-self:center;padding:6px 0 12px}
+}
+/* squat screens: the copy keeps its air, the band gets shorter */
+@media(max-height:620px){
+  .hero__track{--ch:clamp(200px,40vh,320px)}
+}
+@media(max-width:880px) and (max-height:620px){
+  .hero{padding-top:clamp(72px,10vh,88px)}
+  .hero__track{--ch:clamp(190px,40vh,300px)}
+}
+/* the band is 3.2:1, so each frame picks the part of the photo worth showing:
+   details and textures, and never the groom's face */
+@media(min-width:881px){
+  .hero__track .hero-card:nth-child(1) img{object-position:50% 60%}
+  .hero__track .hero-card:nth-child(2) img{object-position:50% 20%}
+  .hero__track .hero-card:nth-child(3) img{object-position:50% 20%}
+  .hero__track .hero-card:nth-child(4) img{object-position:50% 20%}
+  .hero__track .hero-card:nth-child(5) img{object-position:50% 20%}
+}
