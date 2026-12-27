@@ -1375,8 +1375,9 @@ html[data-theme="light"] .hero-card::before{opacity:.28}
 .marquee__track{direction:ltr}
 @keyframes mqRTL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes mqLTR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-html .marquee__track,html.motion .marquee__track{animation:mqRTL 38s linear infinite}
-html[dir="ltr"] .marquee__track,html.motion[dir="ltr"] .marquee__track{animation:mqLTR 38s linear infinite}
+/* reversed at Mohammed's request: Arabic travels right→left, English left→right */
+html .marquee__track,html.motion .marquee__track{animation:mqLTR 38s linear infinite}
+html[dir="ltr"] .marquee__track,html.motion[dir="ltr"] .marquee__track{animation:mqRTL 38s linear infinite}
 html.motion .marquee__track{animation-duration:70s}
 html.motion[dir="ltr"] .marquee__track{animation-duration:70s}
 @media(max-width:900px){html .marquee__track,html.motion .marquee__track{animation-duration:52s}}
@@ -1836,7 +1837,7 @@ html[data-theme="light"] .signature::before{background:linear-gradient(90deg,#17
   .hero__figure,.hero__figshadow{display:none!important}
   .hero__stage{grid-column:1 / -1;grid-row:2;height:auto;min-height:0;
     margin-inline:calc(-1 * clamp(12px,2vw,28px))}
-  .hero__track{--ch:clamp(280px,46vh,560px);width:100%;padding-inline:0;gap:0;height:auto;align-items:stretch}
+  .hero__track{--ch:clamp(300px,58vh,700px);width:100%;padding-inline:0;gap:0;height:auto;align-items:stretch}
   .hero-card{flex:0 0 100%;width:100%;height:var(--ch);border-radius:0;transform:none!important}
   .hero-card.is-active{transform:none!important}
   .hero__bar{grid-column:1 / -1;grid-row:3;justify-self:center;padding:0 0 clamp(10px,2vh,18px)}
@@ -1849,17 +1850,17 @@ html[data-theme="light"] .signature::before{background:linear-gradient(90deg,#17
   .hero__figure,.hero__figshadow{display:none!important}
   .hero__stage{grid-column:1 / -1;grid-row:2;height:auto;
     margin-inline:calc(-1 * clamp(10px,3vw,16px))}
-  .hero__track{--ch:clamp(230px,44vh,400px);width:100%;padding-inline:0;gap:0;height:auto;align-items:stretch}
+  .hero__track{--ch:clamp(240px,52vh,520px);width:100%;padding-inline:0;gap:0;height:auto;align-items:stretch}
   .hero-card{flex:0 0 100%;width:100%;height:var(--ch);border-radius:0;transform:none!important}
   .hero__bar{grid-column:1 / -1;grid-row:3;justify-self:center;padding:6px 0 12px}
 }
 /* squat screens: the copy keeps its air, the band gets shorter */
 @media(max-height:620px){
-  .hero__track{--ch:clamp(200px,40vh,320px)}
+  .hero__track{--ch:clamp(220px,46vh,340px)}
 }
 @media(max-width:880px) and (max-height:620px){
   .hero{padding-top:clamp(72px,10vh,88px)}
-  .hero__track{--ch:clamp(190px,40vh,300px)}
+  .hero__track{--ch:clamp(210px,44vh,320px)}
 }
 /* the band is 3.2:1, so each frame picks the part of the photo worth showing:
    details and textures, and never the groom's face */
