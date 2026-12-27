@@ -762,3 +762,131 @@
   }
   document.addEventListener('instinct:lang', apply);
 })();
+
+/* ================= booking form -> WhatsApp =================
+   The visitor writes the booking here and the message that opens in
+   WhatsApp carries exactly what they typed. Arabic-Indic digits are turned
+   into Latin digits for the number, and the date arrives as a written date.
+   Nothing is sent anywhere else: the site stays static. */
+(function () {
+  var form = document.getElementById('bkform');
+  var bio = document.getElementById('about-bio');
+  if (!form && !bio) return;
+
+  var WA = 'https://wa.me/201090039004';
+  var err = document.getElementById('bf-err');
+  var CFG = null;
+
+  function lang() { return document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'ar'; }
+  function selText(sel) {
+    var el = form && form.querySelector(sel);
+    if (!el || !el.value) return '';
+    var o = el.options[el.selectedIndex];
+    return o ? o.textContent.trim() : '';
+  }
+  function lat(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); });
+  }
+  function clean(s) { return lat(s).replace(/\s+/g, ' ').trim(); }
+  function phone(s) { return lat(s).replace(/[^\d+]/g, ''); }
+  function longDate(v) {
+    var d = new Date(v + 'T12:00:00');
+    if (isNaN(d.getTime())) return lat(v);
+    var wd = '';
+    try { wd = new Intl.DateTimeFormat(lang() === 'en' ? 'en-GB' : 'ar-EG', { weekday: 'long' }).format(d); } catch (e) {}
+    var dd = ('0' + d.getDate()).slice(-2), mm = ('0' + (d.getMonth() + 1)).slice(-2);
+    return (wd ? wd + ' ' : '') + dd + '/' + mm + '/' + d.getFullYear();
+  }
+
+  var F = {
+    ar: { name: 'اكتب اسمك', phone: 'اكتب رقم موبايل صح', date: 'اختار تاريخ الفرح', venue: 'اكتب المكان أو القاعة',
+          head: 'السلام عليكم، شفت البورتفوليو وعايز أحجز فرحي معاك.',
+          nameL: 'الاسم', phoneL: 'الموبايل', dateL: 'التاريخ', venueL: 'المكان', typeL: 'نوع التصوير', packL: 'الباقة' },
+    en: { name: 'Add your name', phone: 'Add a valid mobile number', date: 'Pick the wedding date', venue: 'Add the venue or hall',
+          head: 'Hi, I saw your portfolio and I would like to book you for my wedding.',
+          nameL: 'Name', phoneL: 'Mobile', dateL: 'Date', venueL: 'Venue', typeL: 'Shooting type', packL: 'Package' }
+  };
+
+  function paintBio() {
+    if (!bio) return;
+    var a = (CFG && CFG.about) || {};
+    var t = a.body && a.body[lang()];
+    if (a.published && t) { bio.textContent = t; bio.hidden = false; } else { bio.hidden = true; }
+  }
+
+  if (form) {
+    var dateEl = form.querySelector('#bf-date');
+    if (dateEl) { try { dateEl.min = new Date().toISOString().slice(0, 10); } catch (e) {} }
+
+    /* on a phone the keyboard shrinks the page: keep the field the visitor is
+       typing in the middle of what is left, clear of the fixed header */
+    [].forEach.call(form.querySelectorAll('input,select'), function (el) {
+      el.addEventListener('focus', function () {
+        setTimeout(function () {
+          try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+        }, 280);
+      });
+    });
+
+    function mark(el, bad) {
+      var f = el && el.closest ? el.closest('.fld') : null;
+      if (f) f.classList.toggle('is-bad', !!bad);
+      if (el) el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var T = F[lang()];
+      var nameEl = form.querySelector('#bf-name'), phEl = form.querySelector('#bf-phone'),
+          dtEl = form.querySelector('#bf-date'), vnEl = form.querySelector('#bf-venue');
+      var name = clean(nameEl.value), ph = phone(phEl.value), dt = dtEl.value, vn = clean(vnEl.value);
+
+      mark(nameEl, false); mark(phEl, false); mark(dtEl, false); mark(vnEl, false);
+      var bad = null;
+      if (name.length < 2) { bad = [nameEl, T.name]; }
+      else if (ph.replace(/\D/g, '').length < 10) { bad = [phEl, T.phone]; }
+      else if (!dt) { bad = [dtEl, T.date]; }
+      else if (vn.length < 2) { bad = [vnEl, T.venue]; }
+
+      if (bad) {
+        mark(bad[0], true);
+        if (err) { err.textContent = bad[1]; err.hidden = false; }
+        try { bad[0].focus(); } catch (e2) {}
+        return;
+      }
+      if (err) { err.hidden = true; err.textContent = ''; }
+
+      var head = (CFG && CFG.booking_message && CFG.booking_message[lang()]) || T.head;
+      var lines = [head,
+        T.nameL + ': ' + name,
+        T.phoneL + ': ' + ph,
+        T.dateL + ': ' + longDate(dt),
+        T.venueL + ': ' + vn];
+      var ty = selText('#bf-type'), pk = selText('#bf-pack');
+      if (ty) lines.push(T.typeL + ': ' + ty);
+      if (pk) lines.push(T.packL + ': ' + pk);
+
+      var text = lines.join('\n');
+      var url = WA + '?text=' + encodeURIComponent(text);
+      form.setAttribute('data-last-message', text);
+      form.setAttribute('data-last-url', url);
+      /* an anchor click opens the WhatsApp app on a phone without taking the
+         page away from the visitor (window.open with noopener returns null
+         even when it worked, which would have sent this tab to WhatsApp) */
+      var a = document.createElement('a');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1200);
+    });
+  }
+
+  fetch('assets/data/site-content.json', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { CFG = d; paintBio(); })
+    .catch(function () { paintBio(); });
+  document.addEventListener('instinct:lang', paintBio);
+})();

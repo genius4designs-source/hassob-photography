@@ -16,12 +16,15 @@
   var FOCUS = {"n03-01":50,"n03-04":50,"n03-05":50,"n03-06":50,"n04-01":50,"n04-02":50,"n04-03":50,"n04-04":50,"n04-05":50,"n07-01":50,"n07-03":50,"n08-01":50,"n08-02":50,"n08-03":50,"n08-04":50,"n08-05":50,"n08-06":50,"n09-01":50,"s02-09":50,"s02-11":50,"s02-13":50,"s02-14":50,"s02-15":50,"s02-18":50,"s01-07":22,"s01-08":20,"s03-03":18,"s03-06":14,"s04-03":14};
   var ORDER = ['s01', 's02', 's03', 's04', 's05', 's07', 's08', 'n03', 'n04', 'n07', 'n08', 'n09'];
   var pool = [];
+  /* the hero card is a few hundred pixels wide: a 900px copy looks the
+     same and is about a quarter of the bytes of the print-size file */
+  function mid(u) { return String(u).replace("/photos/", "/photos/m/"); }
   ORDER.forEach(function (g) {
     (DATA[g] || []).forEach(function (it) {
       if (!it || !it.full) return;
       var id = it.full.split('/').pop().replace('.webp', '');
       if (!(id in FOCUS)) return;
-      pool.push({ src: it.full, alt: it.alt || '', y: FOCUS[id] });
+      pool.push({ src: mid(it.full), alt: it.alt || '', y: FOCUS[id] });
     });
   });
   if (!pool.length) return;

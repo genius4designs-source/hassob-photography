@@ -110,6 +110,19 @@
           "ar": "لو ألغيت خلال أول أسبوع من الحجز، بتاخد عربونك كامل. بعد الأسبوع، المقدم ١٥٠٠ جنيه مش بيرجع. والمقدم بيتخصم من إجمالي الباقة وقت الفرح.",
           "en": "If you cancel within the first week of booking, you get the full deposit back. After that week the 1,500 EGP deposit is not refundable. Either way the deposit comes off the package total on the wedding day."
         }
+      },
+      {
+        "id": "lead",
+        "published": false,
+        "_waiting": "بتحجز قبل الفرح بكام؟ الرقم ده من اسامة نفسه، مفيش حاجة على الموقع بتقوله.",
+        "q": {
+          "ar": "بتحجز قبل الفرح بكام؟",
+          "en": "How far ahead should I book?"
+        },
+        "a": {
+          "ar": "",
+          "en": ""
+        }
       }
     ]
   },
@@ -127,5 +140,17 @@
     "ar": "السلام عليكم، شفت البورتفوليو وعايز أحجز فرحي معاك.\nالتاريخ: \nالمكان: ",
     "en": "Hi, I saw your portfolio and I'd like to book you for my wedding.\nDate: \nVenue: "
   },
-  "_source": "الأسئلة اللي فيها إجابة منشورة مبنية على نص صفحة «إزاي نحجز» بتاعة أسامة (مقدم ١٥٠٠، تسليم ١٥ يوم، الحجز على الواتساب/التليفون) وعلى قايمة الباقات. الباقي مستني أسامة."
+  "_source": "الأسئلة اللي فيها إجابة منشورة مبنية على نص صفحة «إزاي نحجز» بتاعة أسامة (مقدم ١٥٠٠، تسليم ١٥ يوم، الحجز على الواتساب/التليفون) وعلى قايمة الباقات. الباقي مستني أسامة.",
+  "booking_message": {
+    "ar": "السلام عليكم، شفت البورتفوليو وعايز أحجز فرحي معاك.",
+    "en": "Hi, I saw your portfolio and I would like to book you for my wedding."
+  },
+  "about": {
+    "_waiting": "نص عن أسامة من محمد. اول ما يوصل: اكتبه في body.ar و body.en وخلي published true.",
+    "published": false,
+    "body": {
+      "ar": "",
+      "en": ""
+    }
+  }
 }

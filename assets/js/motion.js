@@ -3,7 +3,49 @@
 (function () {
   var qs = location.search;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || qs.indexOf('still') > -1 || qs.indexOf('nomotion') > -1) return;
+  /* A phone with "remove animations" switched on used to return from this file
+     on the first line, so every section arrived still and the whole site read
+     as broken. Reduced motion now only shortens the travel - the page still
+     moves - and ?still=1 / ?nomotion=1 stay the real off switches for static
+     renders. */
+  var soft = reduce ? 0.5 : 1;
+  function d(v) { return v * soft; }
+
+  /* ?debug=1: one fixed line that says why the page is moving or not - the
+     media query the phone reports, whether GSAP and ScrollTrigger arrived, how
+     many scroll triggers are live, where the page is, and the transform on the
+     first film picture. It sits above the nav, so nothing important hides
+     behind it. */
+  if (qs.indexOf('debug') > -1) {
+    (function () {
+      var st = document.createElement('style');
+      st.textContent = '#dbgbar{position:fixed;top:0;left:0;right:0;z-index:99999;display:block;padding:3px 8px;' +
+        'font:11px/1.45 ui-monospace,Menlo,monospace;background:#000;color:#7CFFB2;direction:ltr;text-align:left;' +
+        'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}' +
+        'html.dbg-on .nav{top:22px}html.dbg-on body{padding-top:22px}';
+      document.head.appendChild(st);
+      var el = document.createElement('div');
+      el.id = 'dbgbar';
+      function upd() {
+        var img = document.querySelector('.film img');
+        var tr = img ? getComputedStyle(img).transform : 'no .film img';
+        var stc = window.ScrollTrigger && window.ScrollTrigger.getAll ? window.ScrollTrigger.getAll().length : 'none';
+        el.textContent = 'reduce=' + reduce + ' · gsap=' + (window.gsap ? 'ok' : 'missing') +
+          ' · ST=' + stc + ' · y=' + Math.round(window.scrollY) +
+          ' · film=' + (tr === 'none' ? 'none' : tr.slice(0, 40));
+      }
+      function mount() {
+        document.documentElement.classList.add('dbg-on');
+        document.body.appendChild(el);
+        upd();
+        window.addEventListener('scroll', function () { requestAnimationFrame(upd); }, { passive: true });
+        setInterval(upd, 400);
+      }
+      if (document.body) mount();
+      else document.addEventListener('DOMContentLoaded', mount);
+    })();
+  }
+  if (qs.indexOf('still') > -1 || qs.indexOf('nomotion') > -1) return;
   if (!window.gsap || !window.ScrollTrigger) return;
 
   var gsap = window.gsap;
@@ -187,7 +229,7 @@
       var films = gsap.utils.toArray('.films-grid .film');
       var ftl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
       ftl.from(films, {
-        y: small ? 64 : 92, scale: small ? .9 : .88, opacity: 0,
+        y: d(small ? 64 : 92), scale: 1 - d(small ? .1 : .12), opacity: 0,
         duration: small ? .7 : .9, stagger: small ? .07 : .09, immediateRender: false
       }, 0);
       ScrollTrigger.create({
@@ -203,6 +245,7 @@
        same way the story card does: it moves down the page and back up again,
        because it is tied to scroll position rather than played once. */
     ['.al img', '.storyband__media img', '.about__grid img', '.hall img', '.interlude img'].forEach(function (sel) {
+      if (reduce) return;
       gsap.utils.toArray(sel).forEach(function (img) {
         var host = img.closest('.al, .film, .storyband__media, .plate, .hall, .interlude') || img.parentNode;
         gsap.fromTo(img, { scale: 1.03, yPercent: -1.6 }, {
@@ -221,9 +264,9 @@
     gsap.utils.toArray('.films-grid .film').forEach(function (card) {
       var img = card.querySelector('img');
       if (!img) return;
-      gsap.fromTo(img, { scale: 1.14, yPercent: -7 }, {
-        scale: 1.36, yPercent: 7, ease: 'none',
-        scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: .45 }
+      gsap.fromTo(img, { scale: 1 + d(0.10), yPercent: d(-12) }, {
+        scale: 1 + d(0.44), yPercent: d(12), ease: 'none',
+        scrollTrigger: { trigger: card, start: 'top 92%', end: 'bottom 8%', scrub: .45 }
       });
     });
 
@@ -244,14 +287,14 @@
 
       gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: .55 } })
         .fromTo(wrap,
-          { y: small ? 78 : 120, scale: small ? .965 : .955, clipPath: 'inset(4% 0 4% 0)' },
+          { y: d(small ? 78 : 120), scale: 1 - d(small ? .035 : .045), clipPath: 'inset(' + d(4) + '% 0 ' + d(4) + '% 0)' },
           { y: 0, scale: 1, clipPath: 'inset(0% 0 0% 0)', ease: 'power1.out', duration: 1.15 })
-        .to(wrap, { y: small ? -58 : -96, scale: small ? .972 : .962, ease: 'power1.in', duration: 1 });
+        .to(wrap, { y: d(small ? -58 : -96), scale: 1 - d(small ? .028 : .038), ease: 'power1.in', duration: 1 });
 
       if (blocks.length > 1 && sec.id !== 'about') {
         var enter = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
         enter.from(blocks, {
-          y: small ? 46 : 64, opacity: 0, duration: small ? .62 : .78,
+          y: d(small ? 46 : 64), opacity: 0, duration: small ? .62 : .78,
           stagger: small ? .075 : .1, immediateRender: false
         }, 0);
         ScrollTrigger.create({
@@ -393,23 +436,25 @@
 
   function maxR() { return Math.hypot(window.innerWidth, window.innerHeight) * 1.15; }
 
-  function makeIris() {
-    if (!work || work.querySelector('.iris')) return work && work.querySelector('.iris');
+  function makeIrisIn(sec) {
+    if (!sec) return null;
+    var have = sec.querySelector(':scope > .iris');
+    if (have) return have;
     var d = document.createElement('div');
     d.className = 'iris';
     d.innerHTML = '<span class="iris__ring"></span>';
-    work.appendChild(d);
+    sec.appendChild(d);
     return d;
   }
 
   /* dev/static frame: ?iris=0..1 */
   var ip = (qs.match(/iris=([\d.]+)/) || [])[1];
   if (ip !== undefined) {
-    var el = makeIris();
+    var el = makeIrisIn(work);
     if (el) el.style.setProperty('--r', (parseFloat(ip) * maxR()) + 'px');
     return;
   }
-  if (reduce || qs.indexOf('still') > -1 || qs.indexOf('nomotion') > -1) return;
+  if (qs.indexOf('still') > -1 || qs.indexOf('nomotion') > -1) return;
   if (!window.gsap || !window.ScrollTrigger) return;
 
   var gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
@@ -426,41 +471,46 @@
       });
     });
 
-    /* 2. camera aperture into #work: slow, scroll-linked, replays on every pass.
-          - opens with the scroll as the section rises from the bottom
-          - never closes while the section is on screen (no black band on scroll-up)
-          - resets only once the section is fully below the fold again */
-    var iris = makeIris();
-    if (iris) {
-      var R = maxR();
-      var latched = 0, shown = false, ticking = false;
-      /* no eager 0px: the CSS default (4000px) keeps the section visible until
-         paintIris() has measured where the section actually is */
-      function easeAperture(p) { return p * p * (3 - 2 * p); }   /* slow in, slow out */
-      function paintIris() {
-        ticking = false;
-        var vh = window.innerHeight || document.documentElement.clientHeight;
-        var t = work.getBoundingClientRect().top;
+    /* 2. every section opens the way #work does: a camera aperture that opens
+          with the scroll as the section rises, never closes while the section
+          is on screen, and rewinds once it is fully below the fold again.
+          Only #work had one, which is exactly why the work section opened and
+          the films section just sat there. */
+    var rings = [];
+    Array.prototype.forEach.call(document.querySelectorAll('main > section'), function (sec) {
+      if (sec.classList.contains('hero')) return;
+      var ir = makeIrisIn(sec);
+      if (ir) rings.push({ el: ir, sec: sec, latched: 0, shown: false });
+    });
+    var R = maxR();
+    var spanK = reduce ? 1.2 : 1.9;
+    function easeAperture(p) { return p * p * (3 - 2 * p); }   /* slow in, slow out */
+    function paintRings() {
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var span = vh * spanK;
+      for (var i = 0; i < rings.length; i++) {
+        var o = rings[i];
+        var t = o.sec.getBoundingClientRect().top;
         if (t >= vh) {
-          /* section is entirely below the fold: rewind for the next pass */
-          latched = 0;
-          iris.style.setProperty('--r', '0px');
-          if (shown) { iris.style.visibility = 'hidden'; shown = false; }
-          return;
+          o.latched = 0;
+          o.el.style.setProperty('--r', '0px');
+          if (o.shown) { o.el.style.visibility = 'hidden'; o.shown = false; }
+          continue;
         }
-        if (!shown) { iris.style.visibility = 'visible'; shown = true; }
-        /* the opening spans ~1.9 screens of scrolling: slow enough to watch it move */
-        var span = vh * 1.9;
+        if (!o.shown) { o.el.style.visibility = 'visible'; o.shown = true; }
         var p = (vh - t) / Math.max(1, span);
         if (p < 0) p = 0; else if (p > 1) p = 1;
-        if (p > latched) latched = p;
-        iris.style.setProperty('--r', (easeAperture(latched) * R).toFixed(1) + 'px');
+        if (p > o.latched) o.latched = p;
+        o.el.style.setProperty('--r', (easeAperture(o.latched) * R).toFixed(1) + 'px');
       }
-      function onIrisScroll() { if (!ticking) { ticking = true; requestAnimationFrame(paintIris); } }
-      window.addEventListener('scroll', onIrisScroll, { passive: true });
-      window.addEventListener('resize', function () { R = maxR(); onIrisScroll(); });
-      paintIris();
     }
+    var ticking = false;
+    function onIrisScroll() {
+      if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; paintRings(); }); }
+    }
+    window.addEventListener('scroll', onIrisScroll, { passive: true });
+    window.addEventListener('resize', function () { R = maxR(); onIrisScroll(); });
+    paintRings();
   }
 
   if (document.readyState === 'complete') setTimeout(init, 60);

@@ -2245,3 +2245,80 @@ html[data-theme="light"] [data-wa].btn--solid::before{background-color:#0F8A3E}
   -webkit-mask:var(--ico-wa) center/contain no-repeat;mask:var(--ico-wa) center/contain no-repeat}
 html[data-theme="light"] .btn--wa::before,
 html[data-theme="light"] [data-wa].btn--solid::before{background-color:#0F8A3E!important}
+
+
+/* ===== booking form (writes the booking, sends it to WhatsApp) ===== */
+.booking__cta--form{display:block}
+.bkform{display:grid;gap:clamp(12px,1.6vw,16px)}
+.bkform__row{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.5vw,14px)}
+@media(max-width:640px){.bkform__row{grid-template-columns:1fr}}
+.fld{display:grid;gap:7px;min-width:0}
+.fld>span{font-size:12px;letter-spacing:.01em;color:var(--dim)}
+.fld input,.fld select{width:100%;min-height:50px;padding:13px 14px;font-family:var(--font-body);font-size:16px;
+  line-height:1.4;color:var(--ivory);background:color-mix(in srgb,var(--ivory) 6%,transparent);
+  border:1px solid var(--line-strong);border-radius:12px;color-scheme:dark;
+  transition:border-color .3s var(--ease),background .3s var(--ease)}
+.fld input::placeholder{color:var(--dim2)}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--gold);
+  background:color-mix(in srgb,var(--ivory) 10%,transparent)}
+.fld input[type="date"]{text-align:start}
+.fld.is-bad input,.fld.is-bad select{border-color:#E0574A}
+.bkform__err{margin:0;font-size:12.5px;line-height:1.7;color:#F0938A}
+.bkform__go{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:4px}
+.bkform__go .btn{flex:1 1 220px;justify-content:center}
+.bkform__side{display:flex;flex-direction:column;gap:3px}
+.bkform__side>span{font-family:var(--font-en);font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--dim)}
+.bkform__tel{font-family:var(--font-en);font-size:clamp(18px,2.4vw,24px);letter-spacing:.06em;direction:ltr;color:var(--ivory)}
+.bkform__tel:hover{color:var(--gold)}
+.about__bio{margin-top:16px;max-width:58ch;line-height:1.95;color:var(--ivory);opacity:.88}
+html[data-theme="light"] .fld input,html[data-theme="light"] .fld select{color-scheme:light}
+html[data-theme="light"] .bkform__err{color:#B3261E}
+
+/* ===== WhatsApp mark: a real gap from the word, centred, button fits it =====
+   The mark was being squeezed against the label because the button was allowed
+   to shrink under its own content. The button now sizes to what is inside it,
+   the gap comes from the flex gap (same in both directions), and the mark is
+   vertically centred on the word instead of sitting on the baseline. */
+.btn--wa,.btn--solid[data-wa],[data-wa].btn--solid{flex:0 0 auto;white-space:nowrap;column-gap:7px}
+.btn--wa::before,.btn--solid[data-wa]::before,[data-wa].btn--solid::before{
+  margin:0!important;align-self:center!important;flex:none!important;width:15px!important;height:15px!important}
+@media(max-width:420px){
+  .btn--wa,.btn--solid[data-wa],[data-wa].btn--solid{column-gap:6px;padding-inline:16px}
+}
+
+/* ===== footer: the nav reads as buttons, the social row is even, and the
+   booking picture meets the footer instead of floating over an empty band ===== */
+.foot__links{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 clamp(20px,3.4vh,32px)}
+.foot__links a{border:1px solid rgba(255,255,255,.12);background:var(--gl-bg);padding:8px 16px;font-size:12px;
+  color:var(--dim);transition:color .4s var(--ease),border-color .4s var(--ease)}
+.foot__links a:hover{color:var(--ivory);border-color:var(--gold)}
+html[data-theme="light"] .foot__links a{border-color:rgba(23,19,34,.10);background:rgba(255,255,255,.7)}
+.foot__socials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;width:100%;max-width:440px}
+@media(max-width:359px){.foot__socials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.foot__socials .soc{display:inline-flex;align-items:center;justify-content:center;column-gap:6px;
+  text-align:center;padding:8px 8px;font-size:11.5px}
+.soc[data-wa]::before{content:"";display:inline-block;flex:none;width:12px;height:12px;background-color:#17A34A;
+  -webkit-mask:var(--ico-wa) center/contain no-repeat;mask:var(--ico-wa) center/contain no-repeat}
+html[data-theme="light"] .soc[data-wa]::before{background-color:#0F8A3E}
+@media(max-width:880px){
+  .booking{padding-bottom:clamp(4px,1.4vh,12px)}
+  .booking__fig{margin-bottom:-2px}
+}
+/* the mark was inheriting position:absolute from the generic .btn::before fill,
+   so it took no room and sat on top of the word; it is a real flex child now */
+.btn--wa::before,.btn--solid[data-wa]::before,[data-wa].btn--solid::before{
+  position:static!important;inset:auto!important;transform:none!important;background-image:none!important}
+@media(max-width:880px){
+  /* the booking picture's box left a dead band under the feet before the
+     footer: pull the figure down to meet it */
+  .booking__fig{margin-bottom:-88px}
+}
+
+/* footer nav on a phone: five buttons were wrapping 4 + 1, the same lopsided
+   shape the social row had. Three across, then two that share the second row
+   edge to edge - balanced, and nothing squeezed. */
+@media(max-width:600px){
+  .foot__links{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+  .foot__links a{grid-column:span 2;text-align:center;padding:9px 6px}
+  .foot__links a:nth-last-child(2),.foot__links a:last-child{grid-column:span 3}
+}
