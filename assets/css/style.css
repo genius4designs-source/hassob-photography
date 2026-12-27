@@ -2422,3 +2422,8 @@ html[data-theme="light"] .storyband__go{border-color:rgba(23,20,18,.24)}
 /* the real portrait fills the plate frame (4:5, the frame's own ratio) and keeps
    the face in the upper part instead of cropping the top of the head */
 .plate img{object-fit:cover;object-position:center 16%}
+
+/* light mode always uses the ink logo, at every width: the mobile menu rule was
+   putting the cream logo on the white bar, which read as "the logo is gone" */
+html[data-theme="light"] .brand__logo--onDark{display:none!important}
+html[data-theme="light"] .brand__logo--onLight{display:block!important}
