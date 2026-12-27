@@ -10,7 +10,7 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var still = location.search.indexOf('still') > -1;
   var DUR = 4600;
-  var i = 0, timer = null, paused = false, drag = null, resumeT = null, ticking = false;
+  var i = 0, timer = null, paused = false, drag = null, resumeT = null, ticking = false, snapT = null, touched = false;
 
   function behavior(animate) { return (animate && !reduce) ? 'smooth' : 'auto'; }
 
@@ -32,9 +32,19 @@
     k = ((k % cards.length) + cards.length) % cards.length;
     setActive(k);
     var c = cards[k];
-    /* offsetLeft is RTL-aware (negative in RTL); this target is correct in both directions */
-    var target = c.offsetLeft - (stage.clientWidth - c.offsetWidth) / 2;
-    stage.scrollTo({ left: target, behavior: behavior(animate) });
+    /* centre the card using a measured pixel delta: scrollLeft runs 0..-max in RTL,
+       so an offsetLeft-derived target gets clamped to 0 and the scroller never moves. */
+    var sr = stage.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    var delta = (cr.left + cr.width / 2) - (sr.left + sr.width / 2);
+    if (Math.abs(delta) < 1) return;
+    stage.scrollTo({ left: stage.scrollLeft + delta, behavior: behavior(animate) });
+    /* safety net: if the smooth scroll was interrupted or clamped, put the active card in view */
+    clearTimeout(snapT);
+    snapT = setTimeout(function () {
+      var s2 = stage.getBoundingClientRect(), c2 = cards[i].getBoundingClientRect();
+      var off = (c2.left + c2.width / 2) - (s2.left + s2.width / 2);
+      if (Math.abs(off) > s2.width * 0.5) stage.scrollTo({ left: stage.scrollLeft + off, behavior: 'auto' });
+    }, 900);
   }
 
   function nearest() {
@@ -59,10 +69,11 @@
     resumeT = setTimeout(function () { paused = false; play(); }, ms);
   }
 
-  dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k, true); pauseFor(6000); }); });
+  dots.forEach(function (d, k) { d.addEventListener('click', function () { touched = true; go(k, true); pauseFor(6000); }); });
   cards.forEach(function (c, k) {
     c.addEventListener('click', function () {
       if (drag && drag.moved) return;
+      touched = true;
       if (k !== i) { go(k, true); pauseFor(6000); }
     });
   });
@@ -71,6 +82,7 @@
 
   stage.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    touched = true;
     drag = { x: e.clientX, start: stage.scrollLeft, moved: false };
     stop();
     stage.style.scrollSnapType = 'none';
@@ -107,7 +119,7 @@
   cards.forEach(function (c, n) { c.classList.toggle('is-active', n === startIdx); c.setAttribute('aria-current', n === startIdx ? 'true' : 'false'); });
   dots.forEach(function (d, n) { d.classList.toggle('is-on', n === startIdx); d.setAttribute('aria-selected', n === startIdx ? 'true' : 'false'); });
   if (counter) counter.textContent = ('0' + (startIdx + 1)).slice(-2);
-  function jump() { go(startIdx, false); }
+  function jump() { if (!touched) go(startIdx, false); }
   jump();
   window.addEventListener('load', function () { jump(); play(); });
   setTimeout(jump, 300);

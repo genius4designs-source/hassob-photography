@@ -1640,3 +1640,8 @@ html[data-theme="light"] .booking__fig img{filter:
   drop-shadow(-1.6px 0 0 rgba(168,138,255,.75))
   drop-shadow(-2.2px 1.6px 0 rgba(255,140,190,.55))
   drop-shadow(0 16px 22px rgba(30,26,34,.16))!important}
+
+/* ===== hero slider: every frame must paint before it is shown =====
+   Cards are opacity:0 until active; without a layer of their own the off-screen
+   frames stay unrasterised and the slider advances onto a blank card. */
+.hero-card{will-change:opacity}

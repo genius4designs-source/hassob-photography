@@ -88,7 +88,9 @@
     /* marquee: continuous GSAP loop (seamless, track is duplicated) */
     var mq = document.querySelector('.marquee__track');
     if (mq) {
-      gsap.to(mq, { xPercent: -50, duration: small ? 52 : 36, ease: 'none', repeat: -1 });
+      /* ar: track drifts right (left→right); en: drifts left (right→left). Track holds two copies. */
+      var mqTo = (document.documentElement.dir === 'rtl') ? 50 : -50;
+      gsap.fromTo(mq, { xPercent: 0 }, { xPercent: mqTo, duration: small ? 52 : 36, ease: 'none', repeat: -1 });
     }
 
     /* ---------------- section entrances: label → heading → content ---------------- */
@@ -245,7 +247,7 @@
     var mq = document.querySelector('.marquee__track');
     if (mq && !small) {
       gsap.to(mq, {
-        xPercent: -6, ease: 'none',
+        xPercent: (document.documentElement.dir === 'rtl') ? 6 : -6, ease: 'none',
         scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: true }
       });
     }
